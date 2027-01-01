@@ -22,7 +22,7 @@ const bk=el('button','bk','←'),dn=el('button','dn'),st=el('button','st','⚙�
 G$.append(bk);$('pa').before(dn);$('pa').parentNode.append(st,sn);
 bk.ariaLabel='ফিরে যান';st.ariaLabel='সেটিংস';sn.ariaLabel='শব্দ';dn.ariaLabel='দিন/রাত';$('lt').textContent='💡';$('ap').textContent='🤖';$('ap').ariaLabel='অটো';
 const panel=el('div','panel'),quit=el('div','quit');panel.className=quit.className='ov';panel.hidden=quit.hidden=true;G$.append(panel,quit);
-let K=1,rnd=false,next=0;try{K=+localStorage.lkk||1}catch(e){}
+let K=1,rnd=false,next=0,pauseReturn=false;try{K=+localStorage.lkk||1}catch(e){}
 const size=()=>G$.style.setProperty('--k',K);size();
 // snapshot the old frame, change the scene, then fade the snapshot away
 function smooth(change){fade.width=$('c').width;fade.height=$('c').height;ren.render(sc,cam);fade.getContext('2d').drawImage($('c'),0,0);
@@ -35,22 +35,35 @@ const rows=()=>[
  ['আবহাওয়া',[['🎲 Random',-1],['☀️ Clear',0],['☁️ Cloudy',3],['🌫 Fog',2],['🌧 Rain',1],['🌧 Heavy rain',5],['⛈ Storm',4]].map(([n,v])=>[n,v<0?rnd:!rnd&&G.vw==v,()=>{rnd=v<0;rnd?roll():weather(v)}])],
  ['আলো ও শব্দ',[['💡 সার্চলাইট (রাতে)',!!G.lt,()=>{G.lt^=1;ui()}],['🔊 Sound',S.sound,()=>{S.sound=!S.sound;keep()}],['🎵 Music',S.music,()=>{S.music=!S.music;keep()}]]],
  ['Graphics',['Lite','Low','Medium','High'].map((n,v)=>[n,Q==v,()=>{Q=v;try{localStorage.lkq=v}catch(e){}const w=G.vw,t=G.vn;smooth(()=>{build();G.vw=w;G.vn=t;setSky()})}]).concat([30,60].map(f=>[f+' FPS',S.fps==f,()=>{S.fps=f;keep()}]))],
- ['Camera',['পেছন থেকে','উপর থেকে','সারেং ঘর'].map((n,v)=>[n,G.cam==v,()=>{G.cam=v;smooth(()=>{})}]).concat([['↺ Reset view',false,()=>{orb=0;zm=1;smooth(()=>{})}]])],
+ ['Camera',['পেছন থেকে','সামনে','সাইড ভিউ','উপর থেকে','সারেং ঘর'].map((n,v)=>[n,G.cam==v,()=>{G.cam=v;G.ch=G.h;smooth(()=>{})}]).concat([['↺ Reset view',false,()=>{orb=0;zm=1;smooth(()=>{})}]])],
+ ['Volume',[['Sound 25%',(S.soundVolume??.8)==.25,()=>{S.soundVolume=.25;keep()}],['Sound 50%',S.soundVolume==.5,()=>{S.soundVolume=.5;keep()}],['Sound 75%',S.soundVolume==.75,()=>{S.soundVolume=.75;keep()}],['Sound 100%',S.soundVolume==1,()=>{S.soundVolume=1;keep()}],['Music 0%',S.musicVolume==0,()=>{S.musicVolume=0;keep()}],['Music 25%',S.musicVolume==.25,()=>{S.musicVolume=.25;keep()}],['Music 50%',S.musicVolume==.5,()=>{S.musicVolume=.5;keep()}],['Music 75%',S.musicVolume==.75,()=>{S.musicVolume=.75;keep()}],['Music 100%',S.musicVolume==1,()=>{S.musicVolume=1;keep()}]]],
+ ['Sensitivity',[['Steering −',S.steerSensitivity==.7,()=>{S.steerSensitivity=.7;keep()}],['Steering normal',!S.steerSensitivity||S.steerSensitivity==1,()=>{S.steerSensitivity=1;keep()}],['Steering +',S.steerSensitivity==1.3,()=>{S.steerSensitivity=1.3;keep()}],['Camera −',S.cameraSensitivity==.7,()=>{S.cameraSensitivity=.7;keep()}],['Camera normal',!S.cameraSensitivity||S.cameraSensitivity==1,()=>{S.cameraSensitivity=1;keep()}],['Camera +',S.cameraSensitivity==1.3,()=>{S.cameraSensitivity=1.3;keep()}]]],
  ['Control size',[['ছোট',.85],['মাঝারি',1],['বড়',1.12]].map(([n,v])=>[n,K==v,()=>{K=v;try{localStorage.lkk=v}catch(e){}size()}])]];
 function render(){const top=panel.firstChild?.scrollTop||0,box=el('div','bx','<button id="x">✕</button>');box.className='bx';
  for(const[h,list]of rows()){box.insertAdjacentHTML('beforeend',`<h3>${h}</h3>`);const r=el('div','');r.className='row';
   for(const[n,on,fn]of list){const b=el('button','',n);b.className=on?'on':'';b.onclick=()=>{fn();sync()};r.append(b)}box.append(r)}
  box.firstChild.onclick=close;panel.replaceChildren(box);box.scrollTop=top}
-const open=()=>{if(!G)return;G.pause=1;panel.hidden=false;render()},close=()=>{panel.hidden=true;if(G&&quit.hidden)G.pause=0};
+const open=()=>{if(!G)return;G.pause=1;panel.hidden=false;render()},close=()=>{panel.hidden=true;if(G&&quit.hidden){if(pauseReturn){pauseReturn=false;pauseScreen.hidden=false;G.pause=1}else G.pause=0}};
 function back(){if(!G)return;if(!panel.hidden)return close();G.pause=1;quit.hidden=false}
 quit.innerHTML='<div class="bx" role="dialog"><h3>যাত্রা ছেড়ে বের হবেন?</h3><p>Exit করলে এই ট্রিপ বাতিল হবে। টাকা ও কেনা লঞ্চ থাকবে।</p><br><div class="row"><button class="on" id="rs">Resume</button><button id="ex">Exit</button></div></div>';
 $('rs').onclick=()=>{quit.hidden=true;G.pause=0};
 $('ex').onclick=()=>{quit.hidden=true;G=null;save();show('home');update()};
 bk.onclick=back;st.onclick=open;dn.onclick=()=>time(G.vn==1?0:1);sn.onclick=()=>{S.sound=!S.sound;keep();sync()};
 panel.onclick=e=>{if(e.target==panel)close()};
+// Reference-style in-game pause screen. The simulation loop already respects G.pause.
+const pauseScreen=el('div','pauseScreen','<div class="bx pause-box"><div class="pause-head"><span>LAUNCH KING</span><b>বিরতি</b></div><button class="pause-primary" id="pauseResume">▶ Resume</button><div class="row pause-actions"><button id="pauseRestart">↻ Restart trip</button><button id="pauseSettings">⚙ Settings</button><button id="pauseHow">How to play</button><button id="pauseQuit">⌂ Quit to main menu</button></div><p class="pause-hint">যাত্রা বিরতিতে আছে · Resume চাপলে আবার চালু হবে</p></div>');
+pauseScreen.hidden=true;G$.append(pauseScreen);
+function showPause(){if(!G)return;G.pause=1;panel.hidden=true;quit.hidden=true;pauseScreen.hidden=false}
+$('pa').onclick=showPause;
+$('pauseResume').onclick=()=>{pauseScreen.hidden=true;if(G)G.pause=0};
+$('pauseRestart').onclick=()=>{pauseScreen.hidden=true;startTrip()};
+$('pauseSettings').onclick=()=>{pauseReturn=true;pauseScreen.hidden=true;open()};
+function showPauseHow(){const box=pauseScreen.querySelector('.pause-box');box.innerHTML='<button id="pauseHowBack">← Back</button><h2>কীভাবে খেলবেন</h2><p>হাল ঘুরিয়ে লঞ্চের দিক নিয়ন্ত্রণ করুন।</p><p>ডান পাশের লিভার টেনে FULL, HALF, SLOW, STOP বা Reverse বেছে নিন।</p><p>📷 দিয়ে Rear, Front, Side, Top ও Captain view বদলান।</p><p>মিনি ম্যাপে ট্যাপ করে নদীপথ দেখুন।</p><button class="pause-primary" id="pauseHowBack2">ফিরে যান</button>';const back=()=>{box.innerHTML='<div class="pause-head"><span>LAUNCH KING</span><b>বিরতি</b></div><button class="pause-primary" id="pauseResume">▶ Resume</button><div class="row pause-actions"><button id="pauseRestart">↻ Restart trip</button><button id="pauseSettings">⚙ Settings</button><button id="pauseHow">How to play</button><button id="pauseQuit">⌂ Quit to main menu</button></div><p class="pause-hint">যাত্রা বিরতিতে আছে · Resume চাপলে আবার চালু হবে</p>';wirePause()};box.querySelector('#pauseHowBack').onclick=back;box.querySelector('#pauseHowBack2').onclick=back}
+function wirePause(){const q=id=>pauseScreen.querySelector('#'+id);q('pauseResume').onclick=()=>{pauseScreen.hidden=true;if(G)G.pause=0};q('pauseRestart').onclick=()=>{pauseScreen.hidden=true;startTrip()};q('pauseSettings').onclick=()=>{pauseReturn=true;pauseScreen.hidden=true;open()};q('pauseHow').onclick=showPauseHow;q('pauseQuit').onclick=()=>{pauseScreen.hidden=true;G=null;save();show('home');update()}}
+wirePause();
 // Android back button
 const arm=()=>{if(history.state!='trip')history.pushState('trip','')};
-$('go').addEventListener('click',()=>{if(!G)return;panel.hidden=quit.hidden=true;rnd=false;arm();sync()});
+$('go').addEventListener('click',()=>{if(!G)return;panel.hidden=quit.hidden=true;pauseScreen.hidden=true;rnd=false;arm();sync()});
 addEventListener('popstate',()=>{if(G){arm();back()}});
 setInterval(()=>{if(G&&rnd&&!G.pause&&G.t>next)roll()},1000);
 })();

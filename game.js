@@ -1,7 +1,7 @@
 function ask(msg,input,only){return new Promise(done=>{const d=document.createElement('dialog');d.style.cssText='margin:auto;border:2px solid #f4b62c;border-radius:14px;background:#0b2947;color:#fff;padding:16px;max-width:80vw;text-align:center';const p=document.createElement('p');p.textContent=msg;d.append(p);let f;if(input){f=document.createElement('input');f.style.cssText='display:block;margin:10px auto;padding:8px;font:inherit';d.append(f)}
 const end=v=>{d.remove();done(v)};for(const [t,v] of only?[['OK',1]]:[['OK',1],['Cancel',0]]){const b=document.createElement('button');b.textContent=t;b.style.margin='10px 6px 0';b.onclick=()=>end(v?(input?f.value:true):false);d.append(b)}d.oncancel=e=>{e.preventDefault();end(false)};document.body.append(d);d.showModal()})}
 const say=m=>ask(m,0,1);
-const S=Object.assign({sound:true,music:false,anim:true,fps:matchMedia('(pointer:coarse)').matches?30:60},JSON.parse(localStorage.lks||'{}'));
+const S=Object.assign({sound:true,music:false,anim:true,fps:matchMedia('(pointer:coarse)').matches?30:60,steerSensitivity:1,cameraSensitivity:1,soundVolume:.75,musicVolume:.5},JSON.parse(localStorage.lks||'{}'));
 
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),tk=n=>'৳'+Math.round(n).toLocaleString('en-IN');
 const names='পদ্মা,মেঘনা,যমুনা,সুরভী,সুন্দরবন,পারাবত,কীর্তনখোলা,গ্রীন লাইন,টিপু,ফারহান,মানামী,অ্যাডভেঞ্চার,তাসরিফ,কর্ণফুলী,রাজহংস,শুভরাজ,প্রিন্স,কুয়াকাটা,রয়্যাল ক্রুজ,লঞ্চ কিং VIP'.split(',');
@@ -19,8 +19,8 @@ x.fillRect(px-2*s,py-(d*30+75)*s,4*s,45*s);x.fillStyle='#c93c4a';x.fillRect(px+2
 function menu(){const l=L[P.cur],x=$('pv').getContext('2d');x.clearRect(0,0,420,230);if(P.cur==19)x.drawImage(art,95,0,230,230);else{x.fillStyle='#1b628a';x.fillRect(0,185,420,45);boat(x,210,200,1.2,cols[P.col],P.cur)}
 $('cash').textContent=tk(P.cash);$('ln').textContent=`${P.nm[P.cur]||l.n} | ${(l.v+P.up).toFixed(1)} নট | ${l.c} যাত্রী | হাল ${P.hp|0}% | তেল ${P.fuel|0}%`;
 $('bt').textContent=night?'🌙 রাতের ট্রিপ':'☀️ দিনের ট্রিপ';$('bw').textContent=['🌤 পরিষ্কার','🌧 বৃষ্টি ভাড়া+২০%','🌫 কুয়াশা ভাড়া+২০%'][wx];$('bro').textContent=roof?'✅ ছাদে যাত্রী +৩০%, ঝুঁকি':'ছাদে যাত্রী নেই';
-$('dst').innerHTML='';D.forEach((d,i)=>{const b=document.createElement('button');b.className=i==dest?'on':'';b.innerHTML=`${d[0]}<br><small>${d[1]} কিমি · ${tk(fare(i))}</small>`;b.onclick=()=>{dest=i;menu()};$('dst').append(b)});
-$('stat').textContent=`ক্যাপ্টেনের রেকর্ড: ${P.trips} ট্রিপ, মোট আয় ${tk(P.earn)}`;drawRoute();save()}
+$('dst').innerHTML='';D.forEach((d,i)=>{const b=document.createElement('button');b.className=i==dest?'on':'';b.innerHTML=`<b>${d[0]}</b><br><small>${(rlen(i)||d[1]).toFixed(0)} কিমি নদীপথ · ${tk(fare(i))}</small>`;b.onclick=()=>{dest=i;menu()};$('dst').append(b)});
+$('stat').textContent=`১২টি Auto Route · ক্যাপ্টেনের রেকর্ড: ${P.trips} ট্রিপ, মোট আয় ${tk(P.earn)}`;drawRoute();save()}
 const fare=i=>D[i][1]*L[P.cur].c*.8*(1+(night&&.15)+(wx&&.2)+(roof&&.3));
 function show(id){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('show',e.id==id));$('game').style.display=id=='game'?'block':'none'}
 function garage(){$('list').innerHTML='';L.forEach((l,i)=>{const own=P.own.includes(i),e=document.createElement('button');e.className='card'+(i==P.cur?' on':'')+(i==19?' g':'');e.innerHTML=(i==19?`<img src="${art.src}" width="100%">👑 `:'')+`<b>${l.n}</b><br>${l.v.toFixed(1)} নট · ${l.c} জন<br>${own?'কেনা আছে':tk(l.p)}`;
@@ -32,7 +32,7 @@ $('bc').onclick=()=>{P.col=(P.col+1)%6;menu()};$('bt').onclick=()=>{night^=1;men
 $('bh').onclick=()=>{P.horn=(P.horn+1)%3;horn();menu()};
 $('bu').onclick=async()=>{const c=40000*(P.up+1);if(P.up<6&&await ask('আপগ্রেড '+tk(c))&&pay(c))P.up++;menu()};
 $('br').onclick=()=>{const c=(200-P.hp-P.fuel)*150;if(pay(c))P.hp=P.fuel=100;menu()};
-let ac;function tone(f,t,v){if(!S.sound)return;ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+let ac;function tone(f,t,v){if(!S.sound)return;ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v*(S.soundVolume??.75);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
 function horn(){const f=[110,160,220][P.horn];tone(f,1.4,.15);tone(f*1.26,1.4,.1)}
 const GN=['FULL','HALF','SLOW','STOP','SLOW','HALF','FULL','ASTERN'],GV=[1,.65,.35,0,-.15,-.3,-.45,-.6];
 // throttle lever: only #lever moves. G.g is the single source of truth.
@@ -59,13 +59,14 @@ TH.oncontextmenu=TH.ondragstart=()=>false;
 function ui(){$('ap').className=G.ap?'on':'';$('ff').className=G.ff>1?'on':'';$('lt').className=G.lt?'on':''}
 let grab=null;const W=$('wh'),ang=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
 W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCapture(e.pointerId);grab=ang(e);G.ap=0;ui()};
-W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.5,-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
+W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.5*(S.steerSensitivity||1),-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
 $('horn').onclick=()=>{horn();G.o.forEach(o=>{if(o.t&&o.z-G.s<1.5)o.x+=o.x>G.x?.35:-.35})};
-$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>G.cam=(G.cam+1)%3;$('lt').onclick=()=>{G.lt^=1;ui()};
+$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%5;G.ch=G.h;ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
 $('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
-$('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
+function startTrip(){if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
 const len=8+D[dest][1]/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
-G={s:0,x:0,h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,pause:0,left:0,t:0,hit:0};show('game');ui()};
+G={s:0,x:0,h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,pause:0,left:0,t:0,hit:0};show('game');ui()}
+$('go').onclick=startTrip;
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 const T=THREE,LL=p=>[(p[1]-90.41)*1450,(23.71-p[0])*1450];
 const W3=[[23.71,90.41],[23.23,90.65],[22.70,90.37],[22.36,90.33],[22.69,90.65],[22.28,91.10],[21.82,90.12],[22.58,89.97],[22.16,90.12],[22.42,90.55],[22.20,90.95],[22.49,91.45],[21.45,91.97]].map(LL),
@@ -191,7 +192,7 @@ const bar=document.createElement('div');bar.style.cssText='position:absolute;lef
 $('wn').onclick=()=>{G.vn=[2,3,1,0][G.vn];setSky()};$('wr').onclick=()=>{G.vw=[3,5,0,1,2,4][G.vw];setSky()};
 $('wq').onclick=()=>{Q=(Q+1)%4;try{localStorage.lkq=Q}catch(e){}const w=G.vw,n=G.vn;build();G.vw=w;G.vn=n;setSky()};
 const pts=new Map();let pin=0,orb=0;$('c').addEventListener('dblclick',()=>{orb=0;zm=1});$('c').addEventListener('pointerdown',e=>pts.set(e.pointerId,e));
-$('c').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size==1)orb+=(e.clientX-o.clientX)*.007;if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zm=cl(zm*pin/d,.5,2.2);pin=d}});
+$('c').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size==1)orb+=(e.clientX-o.clientX)*.007*(S.cameraSensitivity||1);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zm=cl(zm*pin/d,.5,2.2);pin=d}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);pin=0});
 $('c').addEventListener('wheel',e=>zm=cl(zm+e.deltaY*.001,.5,2.2),{passive:true});$('c').style.touchAction='none';
 let Q=1,zm=1,clouds=[],puffs=[],moon,bolt=0,bank={},huts;try{Q=+(localStorage.lkq??1)}catch(e){}
@@ -293,7 +294,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  for(const q of people){q.t+=dt;const k=Math.min(1,q.t/1.6);q.m.position.set(1+(G.x-1)*k,2.3+k*.4,q.a+(G.z-q.a)*k)}
  people=people.filter(q=>q.t<1.6||(sc.remove(q.m),0))}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- const t=G.t,fx=Math.sin(G.h),fz=Math.cos(G.h),[bk,up]=[[72,36],[8,130],[-6,17]][G.cam];
+ const t=G.t,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[72,36,0,8],[-58,25,0,8],[68,30,Math.PI/2,8],[8,130,0,50],[-6,17,0,8]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
@@ -302,7 +303,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){let y=q.getY(i)-1.4;if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+2.2)}q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
- const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb)*bk*zm,up*zm*(gd<130?1.15:1),G.z-Math.cos(G.ch+orb)*bk*zm),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb)*(G.cam==2?50:8),G.cam==2?7:3,G.z+Math.cos(G.ch+orb)*(G.cam==2?50:8));fx2(fx,fz);reflect();ren.render(sc,cam)}
+ const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm,up*zm*(gd<130?1.15:1),G.z-Math.cos(G.ch+orb+side)*bk*zm),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look,G.cam==3?7:3,G.z+Math.cos(G.ch+orb+side)*look);fx2(fx,fz);reflect();ren.render(sc,cam)}
 function hud(){const p=W3[dest+1],d=remain()/13;
  $('info').innerHTML=`গন্তব্য: <b>${D[dest][0]}</b><br>${d.toFixed(1)} কিমি বাকি · যাত্রী ${G.pax|0}<br>${(Math.abs(G.v)/2).toFixed(1)} নট · ${GN[G.g]} · হাল ${P.hp|0}% · তেল ${P.fuel|0}%`;
  $('m2').textContent=tk(P.cash);$('wh').style.transform=`rotate(${G.r*150}deg)`;$('msg').textContent=G.note;$('msg').hidden=!G.note;

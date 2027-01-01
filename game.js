@@ -133,9 +133,9 @@ float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,
 vec2 wk(vec2 p){vec2 r=p-boat.xy;float b=17.-dot(r,boat.zw),q=dot(r,vec2(boat.w,-boat.z));if(b<0.)return vec2(0.);
  float a=abs(q)-(4.+b*.36),w=exp(-a*a/9.)*exp(-b/80.)*spd,s=max(b-30.,0.),c=b>30.?exp(-q*q/(18.+s*1.5))*exp(-s/65.)*spd:0.;
  return vec2(w*1.3*sin(b*.55-t*7.)+c*.35*sin(b*.9-t*9.),c+w*.7);}`;
-const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},rn:{value:0},sky:{value:new T.Color()},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
+const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},sl:{value:0},rn:{value:0},sky:{value:new T.Color()},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
 vertexShader:WAVE+`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=wave(p.xz)+wk(p.xz).x;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-fragmentShader:WAVE+`uniform float night,rn,fn,ff;uniform vec3 sky,sun;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
+fragmentShader:WAVE+`uniform float night,sl,rn,fn,ff;uniform vec3 sky,sun;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 float H(vec2 p,float d){float k=exp(-d/220.);return wave(p)+wk(p).x+k*(.38*ns(p*.35+vec2(t*.6,t*.35))+.16*ns(p*.9-vec2(t*.9,-t*.5)));}
@@ -147,6 +147,8 @@ void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),h=H(p,d);vec3 n=norma
  c=mix(c,mix(vec3(.9,.94,.93),vec3(.3,.37,.45),night),clamp(fo,0.,.9));
  vec2 g=floor(p/3.),q=fract(p/3.)-.5;float a=fract(t*1.5+hs(g)),rr=length(q-(vec2(hs(g+3.),hs(g+7.))-.5)*.4);c+=rn*(1.-a)*.25*(1.-smoothstep(0.,.05,abs(rr-a*.35)))*exp(-d/160.);
  c+=night*mix(vec3(1.,.72,.3),vec3(.9,.2,.85),step(.55,ns(p*.13)))*.65*exp(-dot(p-boat.xy,p-boat.xy)/900.)*smoothstep(.45,.85,ns(p*vec2(.5,1.4)+t*2.));
+ c+=night*(1.-rn)*vec3(.5,.62,.9)*.55*pow(max(dot(reflect(-normalize(vec3(-.5,.31,.82)),n),v),0.),45.);
+ vec2 sp=p-boat.xy-boat.zw*48.;c+=sl*vec3(1.,.9,.65)*.3*exp(-dot(sp,sp)/420.)*(.7+.6*ns(p*.8+t));
  vec2 bp=p-boat.xy,lc=vec2(dot(bp,vec2(boat.w,-boat.z))-3.,dot(bp,boat.zw));c*=1.-.35*(1.-smoothstep(.6,1.3,length(lc/vec2(8.,24.))))*(1.-rn);
  c=mix(c,vec3(.12,.16,.07),smoothstep(.62,.8,ns(p*vec2(.05,.16)+n.xz*1.5))*.35*(1.-night));
  float tf=0.;for(int i=0;i<19;i++){vec2 a=trail[i],e=trail[i+1]-a,pa=p-a;float h2=clamp(dot(pa,e)/max(dot(e,e),.01),0.,1.),dd2=length(pa-e*h2),age=(float(i)+h2)/19.,side=dd2-(5.+age*15.);
@@ -275,7 +277,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
- stars.position.set(G.x,0,G.z);lamp.position.set(G.x+fx*30,10,G.z+fz*30);lamp.intensity=G.vn&&G.lt?1.8:0;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(9,60,20,1,true),new T.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:.09,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.visible=!!(G.vn&&G.lt);
+ stars.position.set(G.x,0,G.z);lamp.position.set(G.x+fx*30,10,G.z+fz*30);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=1.8*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(9,60,20,1,true),new T.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:.09,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.visible=G.lk>.02;me.beam.material.opacity=.09*G.lk;
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}

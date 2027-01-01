@@ -18,7 +18,7 @@
 <button class="g" id="horn" style="position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:14px">📯 হর্ন</button>
 <div id="gear"><img src="img3.webp" alt="গিয়ার"></div></div>
 <script>
-const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "img3.webp": 60954, "three.min.js": 603445, "game.js": 49894, "app.js": 3555},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');
+const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "img3.webp": 60954, "three.min.js": 603445, "game.js": 50208, "app.js": 3555, "ui.js": 6231},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');
 let stay=false,deferred=null,booting=false,ready=false;const got={};
 const cfg=()=>{try{return JSON.parse(localStorage.lks||'{}')}catch(e){return{}}};
 const auto=()=>typeof S=='object'?S.auto:cfg().auto;
@@ -36,7 +36,7 @@ const done_={};function show_(f,n){done_[f]=n;const all=Object.values(FILES).red
 const run=f=>new Promise((ok,no)=>{let bad;const h=e=>bad=e.message;addEventListener('error',h);const s=document.createElement('script');s.src=URL.createObjectURL(got[f]);s.onload=()=>{removeEventListener('error',h);bad?no(new Error(bad)):ok()};s.onerror=no;document.body.append(s)});
 async function boot(){if(booting||ready)return;booting=true;el('retry').hidden=true;let f;
 try{for(f in FILES)if(!got[f])await get(f)}catch(e){el('tip').textContent='লোড হয়নি: '+f+' — ফাইলটি আছে কিনা ও ইন্টারনেট দেখুন।';el('retry').hidden=false;booting=false;return}
-try{for(f of['three.min.js','game.js','app.js'])await run(f)}catch(e){el('tip').textContent='গেম চালু হয়নি ('+f+'): '+(e.message||'');el('retry').hidden=false;el('retry').onclick=()=>location.reload();return}
+try{for(f of['three.min.js','game.js','app.js','ui.js'])await run(f)}catch(e){el('tip').textContent='গেম চালু হয়নি ('+f+'): '+(e.message||'');el('retry').hidden=false;el('retry').onclick=()=>location.reload();return}
 ready=true;show('home');update()}
 el('retry').onclick=boot;boot();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

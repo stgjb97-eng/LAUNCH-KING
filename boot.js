@@ -1,0 +1,3 @@
+(async()=>{const src=h=>new Promise((ok,no)=>{if(h.endsWith('.js')){const s=document.createElement('script');s.src=h;s.onload=ok;s.onerror=no;document.body.append(s)}else{const i=new Image;i.onload=ok;i.onerror=no;i.src=h}});
+const list=['assets/ship.jpg','assets/img1.webp','assets/img2.webp','assets/img3.webp','three.min.js','game.js','app.js'];let i=0;const set=()=>{const p=Math.round(i/list.length*100);pg.value=p;tip.textContent=(p<100?'লোড হচ্ছে… ':'প্রস্তুত ')+p+'%'};
+try{for(const f of list){await src((f.endsWith('game.js')||f.endsWith('app.js'))?f:f.endsWith('.js')?'assets/'+f:f);i++;set()}setTimeout(()=>show('home'),300)}catch(e){tip.textContent='লোড হয়নি। পেজটি আবার খুলুন।'}})();

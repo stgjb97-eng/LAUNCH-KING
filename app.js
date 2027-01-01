@@ -1,0 +1,14 @@
+
+const page=html=>{$('body').innerHTML=html;show('page')},home=()=>show('home'),keep=()=>{localStorage.lks=JSON.stringify(S);apply()};
+let mi;function apply(){document.body.classList.toggle('noanim',!S.anim);document.body.classList.toggle('portrait',S.turn==='any');clearInterval(mi);let k=0;if(S.music)mi=setInterval(()=>{if(document.hidden||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[262,330,392,330,294,349,440,349][k++%8];g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.6);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.6)},600)}
+addEventListener('pointerdown',()=>{ac=ac||new AudioContext;ac.resume()});
+async function full(){try{if(document.fullscreenElement)return await document.exitFullscreen();await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
+document.querySelectorAll('.fsb').forEach(e=>e.onclick=full);
+$('play').onclick=()=>{show('port');menu()};document.querySelectorAll('.back').forEach(b=>b.onclick=home);
+$('cap').onclick=()=>{page(`<h2>⚓ Captain ${(P.captain||'MD').replace(/[<>&]/g,'')}</h2><p class="card">ট্রিপ: ${P.trips}<br>মোট আয়: ${tk(P.earn)}<br>টাকা: ${tk(P.cash)}<br>লঞ্চ: ${P.own.length}টি</p><button id="cn">নাম বদলান</button>`);$('cn').onclick=()=>{const v=prompt('ক্যাপ্টেনের নাম');if(v){P.captain=v.slice(0,20);save();$('cap').onclick()}}};
+$('lb').onclick=()=>page('<h2>🏆 সেরা ট্রিপ (এই ফোনে)</h2>'+((P.best||[]).map((t,i)=>`<p class="card">${i+1}. ${t[0]} · ${tk(t[1])}</p>`).join('')||'<p class="card">এখনো কোনো ট্রিপ নেই। Play চেপে প্রথম ট্রিপ দিন।</p>'));
+$('how').onclick=()=>page('<h2>কীভাবে খেলবেন</h2>'+['Play চেপে লঞ্চ ও গন্তব্য বেছে যাত্রা শুরু করুন।','বাম পাশের হাল টেনে দিক ঠিক করুন।','ডান পাশের গিয়ারে গতি বাড়ান বা পিছান।','ধাক্কা এড়িয়ে ঘাটে ভিড়ুন। হাল ভালো থাকলে আয় বেশি।','এক আঙুলে ক্যামেরা ঘোরান, দুই আঙুলে জুম।'].map((t,i)=>`<p class="card">${i+1}. ${t}</p>`).join(''));
+function settings(){const rows=[['sound','Sound',S.sound?'On':'Off'],['music','Music',S.music?'On':'Off'],['q','Graphics',['Lite','Low','Medium','High'][Q]],['fps','Frames',S.fps+' FPS'],['anim','Animation',S.anim?'On':'Off'],['fs','Fullscreen','চালু / বন্ধ'],['turn','Orientation',S.turn==='any'?'যেকোনো':'Landscape'],['reset','Reset Settings','Reset']];
+page('<h2>Settings</h2>'+rows.map(r=>`<div class="row card" style="justify-content:space-between">${r[1]}<button data-k="${r[0]}">${r[2]}</button></div>`).join(''));
+$('body').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k=='fs')return full();if(k=='q'){Q=(Q+1)%4;localStorage.lkq=Q}else if(k=='fps')S.fps=S.fps==30?60:30;else if(k=='turn')S.turn=S.turn==='any'?'land':'any';else if(k=='reset'){Object.assign(S,{sound:true,music:false,anim:true,fps:30,turn:'land'});Q=1;localStorage.lkq=1}else S[k]=!S[k];keep();settings()})}
+$('set').onclick=settings;apply();

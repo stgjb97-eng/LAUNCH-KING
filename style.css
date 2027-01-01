@@ -85,3 +85,12 @@ body.fs #port .fsb{display:none}#retry[hidden]{display:none}
 
 #port #from{width:min(100%,520px);min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid #e8bd4d;background:#102b40;color:#fff;font:700 16px inherit}
 #port #dst button:disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed}
+
+/* Final control-layer cleanup */
+#wh{mix-blend-mode:screen;object-fit:contain;transform-origin:50% 50%;will-change:transform}
+#gear{background:transparent!important;overflow:visible}
+#gear img{mix-blend-mode:screen;object-fit:contain}
+#mark{left:48.4%;width:45.6%;border-radius:999px;transform:translateY(-50%);pointer-events:none}
+#game>.h.row{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+#game>.h.row button{background:rgba(12,38,57,.88);border:1px solid rgba(225,239,247,.22);box-shadow:0 3px 9px rgba(0,0,0,.28)}
+#game>.h.row #pa{background:#b7192b}

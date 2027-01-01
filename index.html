@@ -3,19 +3,19 @@
 <section id="load" class="s show"><h1 class="logo">লঞ্চ কিং<small>Launch King</small></h1><progress id="pg" max="100" value="0"></progress><p id="tip">শুরু হচ্ছে… 0%</p><button id="retry" class="g" hidden>আবার চেষ্টা করুন</button></section>
 <section id="home" class="s"><h1 class="logo">লঞ্চ কিং</h1><div class="row"><button id="play">▶ Play</button><button id="cap">Captain MD</button></div><div class="row"><button class="o" id="lb">Leaderboard</button><button class="o" id="set">Settings</button><button class="o" id="how">How to play</button></div></section>
 <section id="page" class="s"><button class="back">← ফিরে যান</button><div id="body"></div></section>
-<div id="turn"><div class="ph">📱</div><h2>আড়াআড়ি করে খেলুন</h2><p id="tm">নদী, ঘাট আর লঞ্চ অনেক বড় দেখাবে।</p><button id="go1">ঘুরিয়ে খেলব</button><button id="stay">এভাবেই খেলব</button></div>
+<div id="turn"><div class="ph"></div><h2>আড়াআড়ি করে খেলুন</h2><p id="tm">নদী, ঘাট আর লঞ্চ অনেক বড় দেখাবে।</p><button id="go1">ঘুরিয়ে খেলব</button><button id="stay">এভাবেই খেলব</button></div>
 <section id="port" class="s"><button class="back">← হোম</button><div class="row"><h1>Launch King</h1><b id="cash"></b></div>
 <canvas id="pv" width="420" height="230"></canvas><b id="ln"></b>
-<div class="row"><button class="g fsb">⛶ আড়াআড়ি ফুল স্ক্রিন</button><button id="bg">⚓ লঞ্চ ঘাট (২০টি)</button><button id="bn">✏️ নাম</button><button id="bc">🎨 রং</button><button id="bh">📯 হর্ন</button><button id="bu">🔧 ইঞ্জিন আপগ্রেড</button><button id="br">🛠 মেরামত ও তেল</button></div>
+<div class="row"><button class="g fsb">FULLSCREEN আড়াআড়ি ফুল স্ক্রিন</button><button id="bg">লঞ্চ ঘাট (২০টি)</button><button id="bn">নাম</button><button id="bc">রং</button><button id="bh">হর্ন</button><button id="bu">ইঞ্জিন আপগ্রেড</button><button id="br">মেরামত ও তেল</button></div>
 <div class="row"><button id="bt"></button><button id="bw"></button><button id="bro"></button></div>
 <b>যাত্রার শুরু</b><select id="from" aria-label="যাত্রা শুরুর স্থান"></select><b>গন্তব্য বেছে নিন</b><div class="row" id="dst"></div><button class="g" id="go">যাত্রা শুরু</button><small id="stat"></small></section>
 <section id="gar" class="s"><button id="back">← ঘাটে ফিরুন</button><div id="list"></div></section>
 <div id="game"><canvas id="c"></canvas>
 <div class="h" id="info" style="left:8px;top:8px"></div>
-<div class="h row" style="right:8px;top:8px"><span id="m2"></span><button id="ap">🤖 অটো</button><button id="ff">⏩</button><button id="cam">📷</button><button id="lt">🔦</button><button id="pa">⏸</button><button id="fs" class="fsb">⛶</button></div>
+<div class="h row" style="right:8px;top:8px"><span id="m2"></span><button id="ap">অটো</button><button id="ff">4×</button><button id="cam">CAM</button><button id="lt">LIGHT</button><button id="pa">PAUSE</button><button id="fs" class="fsb">FULLSCREEN</button></div>
 <canvas class="h" id="map" width="90" height="90" style="left:8px;top:90px;padding:0"></canvas>
 <div class="h" id="msg"></div><img id="wh" src="img1.webp" alt="হাল">
-<button class="g" id="horn" style="position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:14px">📯 হর্ন</button>
+<button class="g" id="horn" style="position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:14px">হর্ন</button>
 <div id="gear" role="slider" aria-label="থ্রটল লিভার"><img src="gearbase.webp" alt=""><div id="mark"></div><img id="lever" src="lever.webp" alt="লিভার"></div></div>
 <script>
 const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "gearbase.webp": 89328, "lever.webp": 27490, "three.min.js": 603445, "game.js": 51730, "app.js": 3555, "ui.js": 6392},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');

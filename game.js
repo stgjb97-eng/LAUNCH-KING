@@ -118,7 +118,7 @@ function launch(col,i,name){const g=new T.Group(),len=30+i*.6,wd=8+i*.12,a=len/2
  cyl(g,1,3,0x222a33,0,top+1.5,-len*.28);cyl(g,1.05,.6,0xc93c4a,0,top+2.4,-len*.28);cyl(g,.1,6,0xdddddd,0,top+3,roof/2);box(g,2.4,1.4,.08,0x0a7a47,1.3,top+5.2,roof/2);ball(g,0xfff3b0,0,3.6,a+3,.5,.5,.5);
  sign(g,name,wd*.95,0,top-.1,roof/2-2+b+.15,0,'#f4f4f0','#c01f2a');sign(g,'ঢাকা - '+D[dest][0]+' - ঢাকা',wd*.9,0,3.5,len*.4-2+b+.15,0,'#f4f4f0','#14315c');
  sign(g,'লঞ্চ কিং',wd*.9,0,1.6,-a-.15,Math.PI,'#f4f4f0','#a3262c');
- for(const x of[-1,1])sign(g,'👑 লঞ্চ কিং',len*.45,x*(b+.15),1.6,-len*.05,x*1.57,'#f4f4f0','#a3262c');
+ for(const x of[-1,1])sign(g,'লঞ্চ কিং',len*.45,x*(b+.15),1.6,-len*.05,x*1.57,'#f4f4f0','#a3262c');
  sc.add(g);return g}
 let MATS;
 function moored(g,px,pz,k,name){const col=[0xb5463a,0x2f8f6a,0x2d7fa8,0xb5463a,0x8a9296][k%5],len=30+k%3*4;box(g,len,2,9,[0x14315c,0x8f2226,0x1f6e6a][k%3],px,1.4,pz);
@@ -191,16 +191,16 @@ function setSky(){G.vt2=G.vn>=2;const t=G.vn,w=G.vw,n=t==1,dull=w==1||w==3||w==4
  for(const m of WIN){const x=m.userData[n?'n':'d'];x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.copy(m.userData.d.repeat);m.map=x;m.emissive.set(n?0x666644:0);m.needsUpdate=true}
  for(const c of clouds){c.m.material.color.set(n?0x2a3348:w==4?0x454d57:dull?0x9aa4aa:t>=2?0xffc0a0:0xffffff);c.m.material.opacity=dull?.95:n?.5:.75}
  rainL.visible=w==1||w==4||w==5;rainL.material.opacity=w==5?.9:.4;stars.visible=n&&!dull&&w!=2;moon.visible=stars.visible;
- $('wn').textContent=['☀️ দিন','🌙 রাত','🌇 সূর্যাস্ত','🌅 সূর্যোদয়'][t];$('wr').textContent=['🌤 পরিষ্কার','🌧 বৃষ্টি','🌫 কুয়াশা','☁️ মেঘলা','⛈ ঝড়','🌧 ভারী বৃষ্টি'][w];$('wq').textContent=['লো','মিডিয়াম','হাই','আল্ট্রা'][Q]}
+ $('wn').textContent=['দিন','রাত','সূর্যাস্ত','সূর্যোদয়'][t];$('wr').textContent=['পরিষ্কার','বৃষ্টি','কুয়াশা','মেঘলা','ঝড়','ভারী বৃষ্টি'][w];$('wq').textContent=['লো','মিডিয়াম','হাই','আল্ট্রা'][Q]}
 const bar=document.createElement('div');bar.style.cssText='position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:64px;display:flex;gap:6px';bar.innerHTML='<button id="wn"></button><button id="wr"></button><button id="wq"></button>';$('game').append(bar);
 $('wn').onclick=()=>{G.vn=[2,3,1,0][G.vn];setSky()};$('wr').onclick=()=>{G.vw=[3,5,0,1,2,4][G.vw];setSky()};
 $('wq').onclick=()=>{Q=(Q+1)%4;try{localStorage.lkq=Q}catch(e){}const w=G.vw,n=G.vn;build();G.vw=w;G.vn=n;setSky()};
-const pts=new Map();let pin=0,orb=0;$('c').addEventListener('dblclick',()=>{orb=0;zm=1});$('c').addEventListener('pointerdown',e=>pts.set(e.pointerId,e));
-$('c').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size==1)orb+=(e.clientX-o.clientX)*.007*(S.cameraSensitivity||1);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zm=cl(zm*pin/d,.5,2.2);pin=d}});
+const pts=new Map();let pin=0,orb=0,orbV=0;$('c').addEventListener('dblclick',()=>{orb=0;orbV=0;zm=1});$('c').addEventListener('pointerdown',e=>pts.set(e.pointerId,e));
+$('c').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size==1){orb+=(e.clientX-o.clientX)*.007*(S.cameraSensitivity||1);orbV=cl(orbV+(e.clientY-o.clientY)*.004*(S.cameraSensitivity||1),-.65,.65)}if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zm=cl(zm*pin/d,.5,2.2);pin=d}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);pin=0});
 $('c').addEventListener('wheel',e=>zm=cl(zm+e.deltaY*.001,.5,2.2),{passive:true});$('c').style.touchAction='none';
-let Q=1,zm=1,clouds=[],puffs=[],moon,bolt=0,bank={},huts;try{Q=+(localStorage.lkq??1)}catch(e){} if(matchMedia('(pointer:coarse)').matches)Q=Math.min(Q,2);
-const DEN=[.25,.4,.65,.85],SEG=[48,72,104,144],PR=[.65,.8,1,1.2],V=new T.Vector3(),O=new T.Object3D();
+let Q=1,zm=1,clouds=[],puffs=[],moon,bolt=0,bank={},huts;try{Q=+(localStorage.lkq??1)}catch(e){} const MOBILE=matchMedia('(pointer:coarse)').matches;if(MOBILE)Q=Math.min(Q,1);
+const DEN=[.18,.28,.48,.72],SEG=[40,56,80,112],PR=[.72,.82,1,1.15],V=new T.Vector3(),O=new T.Object3D();
 const GEO={t:new T.CylinderGeometry(.7,1,1,6),b:new T.IcosahedronGeometry(1,1),f:new T.ConeGeometry(1,1,4),s:new T.IcosahedronGeometry(1,0),c:new T.CircleGeometry(1,8).rotateX(-Math.PI/2),l:new T.PlaneGeometry(1,1,2,6)};
 {const q=GEO.l.attributes.position;for(let i=0;i<q.count;i++){const v=q.getY(i)+.5,x=q.getX(i)*Math.sin(Math.min(1,v*.9+.08)*3.14);q.setXYZ(i,x,.22*v-.55*v*v-Math.abs(x)*.25,v)}GEO.l.computeVertexNormals()}
 let chunks={},C;const FM={},leaf=c=>FM[c]||(FM[c]=new T.MeshPhongMaterial({color:c,side:T.DoubleSide}));
@@ -242,7 +242,7 @@ const dot=tex(64,64,q=>{const g=q.createRadialGradient(32,32,2,32,32,31);g.addCo
 const sprite=(o,w,h)=>{const m=new T.Sprite(new T.SpriteMaterial(Object.assign({map:dot,transparent:true,depthWrite:false},o)));m.scale.set(w,h,1);sc.add(m);return m};
 let RT,trail=[],trT=0;const mirror=new T.PerspectiveCamera(),clipY=new T.Plane(new T.Vector3(0,1,0),-.4),SZ=new T.Vector2();
 let reflectFrame=0;
-function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);U.rk.value=Q>0?1:0;if(Q<1)return;const mobile=matchMedia('(pointer:coarse)').matches;if(mobile&&(reflectFrame++%2))return;const scale=(mobile ? (Q==1?.22:.32) : .5),w=Math.max(256,Math.floor(SZ.x*scale)),h=Math.max(160,Math.floor(SZ.y*scale));
+function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);const mobile=MOBILE;U.rk.value=(!mobile&&Q>=2)?1:0;if(mobile||Q<2)return;const scale=(mobile ? (Q==1?.22:.32) : .5),w=Math.max(256,Math.floor(SZ.x*scale)),h=Math.max(160,Math.floor(SZ.y*scale));
  if(!RT)RT=new T.WebGLRenderTarget(w,h);else if(RT.width!=w||RT.height!=h)RT.setSize(w,h);
  mirror.copy(cam);mirror.position.y=-cam.position.y;const k=G.cam==2?50:8,fx=Math.sin(G.ch+orb),fz=Math.cos(G.ch+orb);mirror.lookAt(G.x+fx*k,-(G.cam==2?7:3),G.z+fz*k);
  water.visible=false;ren.clippingPlanes=[clipY];ren.setRenderTarget(RT);ren.render(sc,mirror);ren.setRenderTarget(null);ren.clippingPlanes=[];water.visible=true;U.refl.value=RT.texture}
@@ -250,13 +250,13 @@ function wakeTrail(fx,fz){const U=water.material.uniforms,p=new T.Vector2(G.x-fx
  U.trail.value.forEach((v,i)=>v.copy(i?trail[i]:p))}
 function fx2(fx,fz){wakeTrail(fx,fz);lod();const hi=G.vt2;sunL.target.position.set(G.x,0,G.z);sunL.position.set(G.x+(G.vn==3?180:hi?-180:-100),hi?55:150,G.z+80);const n=G.vn==1,storm=G.vw==4;
  for(const c of clouds){c.m.position.set(G.x+c.x,c.y,G.z+c.z)}moon.position.set(G.x-300,190,G.z+500);
- if(R()<.25){const smoke=R()<.5,len=30+P.cur*.6,top=2.9+(L[P.cur].d+1)*2.4+4,d=smoke?-len*.25:len/2+2,m=sprite({color:smoke?0x777777:0xffffff,opacity:.6},2,2);
+ if(puffs.length<12&&G.t-(G.fxT||0)>.22){G.fxT=G.t;const smoke=R()<.5,len=30+P.cur*.6,top=2.9+(L[P.cur].d+1)*2.4+4,d=smoke?-len*.25:len/2+2,m=sprite({color:smoke?0x777777:0xffffff,opacity:.6},2,2);
   m.position.set(G.x+fx*d+(smoke?0:(R()-.5)*8),smoke?top:1,G.z+fz*d);if(smoke||Math.abs(G.v)>4)puffs.push({m,up:smoke?.12:.04,t:1});else sc.remove(m)}
  puffs=puffs.filter(p=>{p.t-=.018;p.m.position.y+=p.up;p.m.scale.multiplyScalar(1.025);p.m.material.opacity=p.t*.5;if(p.t>0)return 1;sc.remove(p.m);p.m.material.dispose();return 0});
  if(storm){if(R()<.006){bolt=8;tone(45,1.2,.25)}hemi.intensity=bolt>0?(bolt--%3?2.2:.4):n?.25:.45}}
-function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m.map)m.map.dispose()});bank={};clouds=[];puffs=[];ren.setPixelRatio(Math.min(devicePixelRatio,PR[Q]));sc=new T.Scene();cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,1,1600);people=[];wake=[];traffic=[];isles=[];WIN=[];
+function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m.map)m.map.dispose()});bank={};clouds=[];puffs=[];ren.setPixelRatio(Math.min(devicePixelRatio,PR[Q],MOBILE?.9:1.15));sc=new T.Scene();cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,1,1600);people=[];wake=[];traffic=[];isles=[];WIN=[];
  hemi=new T.HemisphereLight(0xe0f0ff,0x4a5535,.75);sunL=new T.DirectionalLight(0xffdfa8,.9);sunL.position.set(-100,90,60);lamp=new T.SpotLight(0xffe6a0,0,210,Math.PI/5,0.55,1.4);lamp.castShadow=false;sc.add(hemi,sunL,lamp,lamp.target);chunks={};
- ren.shadowMap.enabled=Q>0;ren.shadowMap.type=T.PCFSoftShadowMap;sunL.castShadow=Q>0;const sz=[0,512,768,1024][Q];sunL.shadow.mapSize.set(sz,sz);sunL.shadow.bias=-.001;Object.assign(sunL.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:10,far:600});sunL.shadow.camera.updateProjectionMatrix();
+ ren.shadowMap.enabled=!MOBILE&&Q>=2;ren.shadowMap.type=T.PCFSoftShadowMap;sunL.castShadow=!MOBILE&&Q>=2;const sz=[0,0,512,768][Q];sunL.shadow.mapSize.set(sz,sz);sunL.shadow.bias=-.001;Object.assign(sunL.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:10,far:600});sunL.shadow.camera.updateProjectionMatrix();
  const wg=new T.PlaneGeometry(1600,1600,SEG[Q],SEG[Q]);wg.rotateX(-Math.PI/2);water=add(sc,wg,water_mat(),0,0,0);water.frustumCulled=false;
  huts=winTex('#6b5640',3);TIN=new T.MeshPhongMaterial({shininess:40,map:tex(128,64,q=>{for(let i=0;i<128;i+=8){q.fillStyle=i%16?'#9aa4a8':'#727c80';q.fillRect(i,0,8,64)}q.fillStyle='#9a4a2466';for(let i=0;i<14;i++)q.fillRect(R()*120,R()*56,5+R()*14,4+R()*18)})});
  ['ঢাকা সদরঘাট',...D.map(d=>d[0])].forEach((n,i)=>ghat(n,W3[i][0],W3[i][1],i));
@@ -292,7 +292,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
   const fx=Math.sin(G.h),fz=Math.cos(G.h);
   for(const q of[14,0,-13]){const a=G.x+fx*q,b=G.z+fz*q;
    for(const w of W3)if(a-w[0]<7&&a-w[0]>-50&&Math.abs(b-w[1])<60){const push=7-(a-w[0]);G.x+=Math.min(push,1);if(Math.abs(G.v)>5)bump(8)}
-   for(const o of[...isles,...traffic.map(o=>[o.m.position.x,o.m.position.z,7])]){const d=Math.hypot(a-o[0],b-o[1]);if(d<o[2]+4){G.x+=(a-o[0])/d*.6;G.z+=(b-o[1])/d*.6;if(Math.abs(G.v)>3)bump(10)}}}
+   for(const o of isles){const d=Math.hypot(a-o[0],b-o[1]);if(d<o[2]+4){G.x+=(a-o[0])/d*.6;G.z+=(b-o[1])/d*.6;if(Math.abs(G.v)>3)bump(10)}}for(const o of traffic){const dx=a-o.m.position.x,dz=b-o.m.position.z,d=Math.hypot(dx,dz);if(d<11){G.x+=dx/d*.6;G.z+=dz/d*.6;if(Math.abs(G.v)>3)bump(10)}}}
   if(Math.abs(dx)<9&&Math.abs(dz)<20){if(Math.abs(fz)<.85)G.note='লঞ্চ ঘাটের সমান্তরাল করুন';else if(Math.abs(G.v)<2&&G.g==3){P.hp=Math.max(P.hp,1);return end(1)}}
   if(P.fuel<=0)G.note='তেল শেষ! ⏸ চেপে ঘাটে ফিরুন'}
  if(P.hp<=0){P.hp=15;return end(0)}
@@ -308,7 +308,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){let y=q.getY(i)-1.4;if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+2.2)}q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
- const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm,up*zm*(gd<130?1.15:1),G.z-Math.cos(G.ch+orb+side)*bk*zm),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look,G.cam==3?7:3,G.z+Math.cos(G.ch+orb+side)*look);fx2(fx,fz);reflect();ren.render(sc,cam)}
+ const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm,G.z-Math.cos(G.ch+orb+side)*bk*zm*Math.cos(orbV)),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);fx2(fx,fz);reflect();ren.render(sc,cam)}
 function hud(){const p=W3[dest+1],d=remain()/13;
  $('info').innerHTML=`গন্তব্য: <b>${D[dest][0]}</b><br>${d.toFixed(1)} কিমি বাকি · যাত্রী ${G.pax|0}<br>${(Math.abs(G.v)/2).toFixed(1)} নট · ${GN[G.g]} · হাল ${P.hp|0}% · তেল ${P.fuel|0}%`;
  $('m2').textContent=tk(P.cash);const meta=$('topStats');if(meta)meta.textContent=`FUEL ${P.fuel|0}%  ·  HULL ${P.hp|0}%`;$('wh').style.transform=`rotate(${G.r*150}deg)`;$('msg').textContent=G.note;$('msg').hidden=!G.note;

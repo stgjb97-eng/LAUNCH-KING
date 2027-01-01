@@ -1,3 +1,6 @@
+function ask(msg,input,only){return new Promise(done=>{const d=document.createElement('dialog');d.style.cssText='margin:auto;border:2px solid #f4b62c;border-radius:14px;background:#0b2947;color:#fff;padding:16px;max-width:80vw;text-align:center';const p=document.createElement('p');p.textContent=msg;d.append(p);let f;if(input){f=document.createElement('input');f.style.cssText='display:block;margin:10px auto;padding:8px;font:inherit';d.append(f)}
+const end=v=>{d.remove();done(v)};for(const [t,v] of only?[['OK',1]]:[['OK',1],['Cancel',0]]){const b=document.createElement('button');b.textContent=t;b.style.margin='10px 6px 0';b.onclick=()=>end(v?(input?f.value:true):false);d.append(b)}d.oncancel=e=>{e.preventDefault();end(false)};document.body.append(d);d.showModal()})}
+const say=m=>ask(m,0,1);
 const S=Object.assign({sound:true,music:false,anim:true,fps:matchMedia('(pointer:coarse)').matches?30:60},JSON.parse(localStorage.lks||'{}'));
 
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),tk=n=>'৳'+Math.round(n).toLocaleString('en-IN');
@@ -9,7 +12,7 @@ let P={cash:50000,own:[0],cur:0,col:0,hp:100,fuel:100,up:0,horn:0,nm:{},trips:0,
 try{Object.assign(P,JSON.parse(localStorage.lk||'{}'))}catch(e){}
 const save=()=>{try{localStorage.lk=JSON.stringify(P)}catch(e){}};
 let dest=0,night=0,wx=0,roof=0,G=null;
-const art=new Image;art.src='assets/img2.webp';
+const art=new Image;art.src='img2.webp';
 function boat(x,px,py,s,col,i){const d=L[i].d,w=(100+i*3)*s;x.fillStyle='#0d2341';x.beginPath();x.moveTo(px-w,py-30*s);x.lineTo(px+w,py-30*s);x.lineTo(px+w*.75,py);x.lineTo(px-w*.75,py);x.fill();
 for(let k=0;k<d;k++){const q=w*(.95-k*.12),y=py-30*s-(k+1)*30*s;x.fillStyle=col;x.fillRect(px-q,y,q*2,28*s);x.fillStyle=night?'#ffd36a':'#27506f';for(let a=-q+8*s;a<q-12*s;a+=20*s)x.fillRect(px+a,y+7*s,12*s,15*s);x.fillStyle='#f4b62c';x.fillRect(px-q,y,q*2,3*s)}
 x.fillRect(px-2*s,py-(d*30+75)*s,4*s,45*s);x.fillStyle='#c93c4a';x.fillRect(px+2*s,py-(d*30+75)*s,28*s,16*s)}
@@ -21,13 +24,13 @@ $('stat').textContent=`ক্যাপ্টেনের রেকর্ড: ${P
 const fare=i=>D[i][1]*L[P.cur].c*.8*(1+(night&&.15)+(wx&&.2)+(roof&&.3));
 function show(id){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('show',e.id==id));$('game').style.display=id=='game'?'block':'none'}
 function garage(){$('list').innerHTML='';L.forEach((l,i)=>{const own=P.own.includes(i),e=document.createElement('button');e.className='card'+(i==P.cur?' on':'')+(i==19?' g':'');e.innerHTML=(i==19?`<img src="${art.src}" width="100%">👑 `:'')+`<b>${l.n}</b><br>${l.v.toFixed(1)} নট · ${l.c} জন<br>${own?'কেনা আছে':tk(l.p)}`;
-e.onclick=()=>{if(!own){if(P.cash<l.p)return alert('টাকা যথেষ্ট নেই');if(!confirm(l.n+' কিনবেন?'))return;P.cash-=l.p;P.own.push(i)}P.cur=i;save();garage()};$('list').append(e)});show('gar')}
-function pay(c){if(P.cash<c){alert('দরকার '+tk(c));return 0}P.cash-=c;return 1}
+e.onclick=async()=>{if(!own){if(P.cash<l.p)return say('টাকা যথেষ্ট নেই');if(!await ask(l.n+' কিনবেন?'))return;P.cash-=l.p;P.own.push(i)}P.cur=i;save();garage()};$('list').append(e)});show('gar')}
+function pay(c){if(P.cash<c){say('দরকার '+tk(c));return 0}P.cash-=c;return 1}
 $('bg').onclick=garage;$('back').onclick=()=>{show('port');menu()};
-$('bn').onclick=()=>{const n=prompt('লঞ্চের নাম');if(n)P.nm[P.cur]=n.slice(0,24);menu()};
+$('bn').onclick=async()=>{const n=await ask('লঞ্চের নাম',1);if(n)P.nm[P.cur]=n.slice(0,24);menu()};
 $('bc').onclick=()=>{P.col=(P.col+1)%6;menu()};$('bt').onclick=()=>{night^=1;menu()};$('bw').onclick=()=>{wx=(wx+1)%3;menu()};$('bro').onclick=()=>{roof^=1;menu()};
 $('bh').onclick=()=>{P.horn=(P.horn+1)%3;horn();menu()};
-$('bu').onclick=()=>{const c=40000*(P.up+1);if(P.up<6&&confirm('আপগ্রেড '+tk(c))&&pay(c))P.up++;menu()};
+$('bu').onclick=async()=>{const c=40000*(P.up+1);if(P.up<6&&await ask('আপগ্রেড '+tk(c))&&pay(c))P.up++;menu()};
 $('br').onclick=()=>{const c=(200-P.hp-P.fuel)*150;if(pay(c))P.hp=P.fuel=100;menu()};
 let ac;function tone(f,t,v){if(!S.sound)return;ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
 function horn(){const f=[110,160,220][P.horn];tone(f,1.4,.15);tone(f*1.26,1.4,.1)}
@@ -39,11 +42,11 @@ W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCaptu
 W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.5,-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
 $('horn').onclick=()=>{horn();G.o.forEach(o=>{if(o.t&&o.z-G.s<1.5)o.x+=o.x>G.x?.35:-.35})};
 $('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>G.cam=(G.cam+1)%3;$('lt').onclick=()=>{G.lt^=1;ui()};
-$('pa').onclick=()=>{G.pause=1;if(confirm('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন'))G.pause=0;else end(0)};
-$('go').onclick=()=>{if(P.fuel<30||P.hp<20)return alert('আগে মেরামত ও তেল ভরুন');
+$('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
+$('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
 const len=8+D[dest][1]/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
 G={s:0,x:0,h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,pause:0,left:0,t:0,hit:0};show('game');ui()};
-function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;alert(m);show('port');menu()}
+function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 const T=THREE,LL=p=>[(p[1]-90.41)*1450,(23.71-p[0])*1450];
 const W3=[[23.71,90.41],[23.23,90.65],[22.70,90.37],[22.36,90.33],[22.69,90.65],[22.28,91.10],[21.82,90.12],[22.58,89.97],[22.16,90.12],[22.42,90.55],[22.20,90.95],[22.49,91.45],[21.45,91.97]].map(LL),
 N=W3.concat([[23.55,90.60],[22.92,90.72],[21.85,91.65]].map(LL)),M13=[0,13,1],MB=[0,13,1,14,2],BH=[0,13,1,14,4],
@@ -243,9 +246,9 @@ function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose()
  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(st,3));stars=new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false}));stars.frustumCulled=false;sc.add(stars);
  flora();sc.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o!==water&&!o.material.transparent&&!o.material.isMeshBasicMaterial){o.castShadow=o.receiveShadow=true}});for(let i=0;i<36;i++){const q=R()*7,d=250+R()*600;clouds.push({x:Math.cos(q)*d,y:90+R()*120,z:Math.sin(q)*d,m:sprite({fog:false},120+R()*160,30+R()*35)})}
  moon=sprite({color:0xfff6d0,fog:false},55,55);G.vn=night?1:0;G.vw=wx;setSky()}
-$('go').onclick=()=>{if(P.fuel<30||P.hp<20)return alert('আগে মেরামত ও তেল ভরুন');
+$('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
  G={x:14,z:0,h:0,r:0,v:0,g:3,s:0,o:[],ap:0,ff:1,cam:0,lt:night,pause:0,t:0,hit:0,pax:0,note:''};show('game');build();ui()};
-function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;alert(m);show('port');menu()}
+function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 function bump(d){if(G.hit>0)return;G.hit=2;P.hp-=d*(roof?1.5:1);G.v*=-.3;tone(60,.4,.3)}
 function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  if(G.pax<cap){G.pax=Math.min(cap,G.pax+cap*dt/7);if(people.length<14&&R()<dt*8)people.push({m:person(sc,0,0,0),t:0,a:R()*30-15});G.v=0;G.g=3;G.note='যাত্রী উঠছে '+(G.pax|0)+'/'+cap}

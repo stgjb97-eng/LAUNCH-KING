@@ -1,9 +1,9 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>লঞ্চ কিং</title><link rel="icon" href="assets/ship.jpg"><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>লঞ্চ কিং</title><link rel="icon" href="ship.jpg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05123a"><link rel="stylesheet" href="style.css">
 
-<section id="load" class="s show"><h1 class="logo">লঞ্চ কিং<small>Launch King</small></h1><progress id="pg" max="100" value="0"></progress><p id="tip">শুরু হচ্ছে… 0%</p></section>
+<section id="load" class="s show"><h1 class="logo">লঞ্চ কিং<small>Launch King</small></h1><progress id="pg" max="100" value="0"></progress><p id="tip">শুরু হচ্ছে… 0%</p><button id="retry" class="g" hidden>আবার চেষ্টা করুন</button></section>
 <section id="home" class="s"><h1 class="logo">লঞ্চ কিং</h1><div class="row"><button id="play">▶ Play</button><button id="cap">Captain MD</button></div><div class="row"><button class="o" id="lb">Leaderboard</button><button class="o" id="set">Settings</button><button class="o" id="how">How to play</button></div></section>
 <section id="page" class="s"><button class="back">← ফিরে যান</button><div id="body"></div></section>
-<div id="turn"><b>📱↻ ফোনটি আড়াআড়ি করে ধরুন</b><button class="g fsb">ফুল স্ক্রিন</button></div>
+<div id="turn"><div class="ph">📱</div><h2>আড়াআড়ি করে খেলুন</h2><p id="tm">নদী, ঘাট আর লঞ্চ অনেক বড় দেখাবে।</p><button id="go1">ঘুরিয়ে খেলব</button><button id="stay">এভাবেই খেলব</button></div>
 <section id="port" class="s"><button class="back">← হোম</button><div class="row"><h1>Launch King</h1><b id="cash"></b></div>
 <canvas id="pv" width="420" height="230"></canvas><b id="ln"></b>
 <div class="row"><button class="g fsb">⛶ আড়াআড়ি ফুল স্ক্রিন</button><button id="bg">⚓ লঞ্চ ঘাট (২০টি)</button><button id="bn">✏️ নাম</button><button id="bc">🎨 রং</button><button id="bh">📯 হর্ন</button><button id="bu">🔧 ইঞ্জিন আপগ্রেড</button><button id="br">🛠 মেরামত ও তেল</button></div>
@@ -14,7 +14,30 @@
 <div class="h" id="info" style="left:8px;top:8px"></div>
 <div class="h row" style="right:8px;top:8px"><span id="m2"></span><button id="ap">🤖 অটো</button><button id="ff">⏩</button><button id="cam">📷</button><button id="lt">🔦</button><button id="pa">⏸</button><button id="fs" class="fsb">⛶</button></div>
 <canvas class="h" id="map" width="90" height="90" style="left:8px;top:90px;padding:0"></canvas>
-<div class="h" id="msg"></div><img id="wh" src="assets/img1.webp" alt="হাল">
+<div class="h" id="msg"></div><img id="wh" src="img1.webp" alt="হাল">
 <button class="g" id="horn" style="position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:14px">📯 হর্ন</button>
-<div id="gear"><img src="assets/img3.webp" alt="গিয়ার"></div></div>
-<script src="boot.js"></script></html>
+<div id="gear"><img src="img3.webp" alt="গিয়ার"></div></div>
+<script>
+const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "img3.webp": 60954, "three.min.js": 603445, "game.js": 49894, "app.js": 3555},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');
+let stay=false,deferred=null,booting=false,ready=false;const got={};
+const cfg=()=>{try{return JSON.parse(localStorage.lks||'{}')}catch(e){return{}}};
+const auto=()=>typeof S=='object'?S.auto:cfg().auto;
+function update(){const g=el('game'),play=!!g&&g.style.display=='block';document.body.classList.toggle('play',play);document.body.classList.toggle('ask',ready&&coarse&&tall.matches&&(play||!stay));document.body.classList.toggle('fs',!!document.fullscreenElement)}
+async function orient(){try{if(auto())screen.orientation.unlock();else if(document.fullscreenElement)await screen.orientation.lock('landscape');return true}catch(e){return false}}
+async function enter(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}return orient()}
+async function toggleFull(){if(document.fullscreenElement)await document.exitFullscreen();else await enter()}
+async function landscape(){let ok=false;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');ok=true}catch(e){}if(!ok&&tall.matches){el('tm').textContent='এই ব্রাউজার নিজে ঘোরাতে পারছে না। Auto-rotate চালু করে ফোনটি হাতে ঘুরিয়ে ধরুন।';stay=false;update()}}
+function install(){if(deferred){deferred.prompt();deferred=null}else alert('Chrome মেনু (⋮) থেকে "Add to Home screen" বা "Install app" চাপুন।')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+document.addEventListener('fullscreenchange',()=>{update();dispatchEvent(new Event('fschange'))});tall.addEventListener('change',update);
+document.addEventListener('click',e=>{if(e.target.closest('.fsb'))toggleFull();if(e.target.id=='go1')landscape();if(e.target.id=='stay'){stay=true;update()}setTimeout(update)});
+async function get(f){const c=new AbortController();let t;const arm=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),15000)};arm();try{const res=await fetch(f,{signal:c.signal});if(!res.ok)throw new Error(res.status);const rd=res.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;arm();parts.push(value);n+=value.length;show_(f,Math.min(n,FILES[f]*.99))}got[f]=new Blob(parts,{type:f.endsWith('.js')?'text/javascript':''});show_(f,FILES[f])}finally{clearTimeout(t)}}
+const done_={};function show_(f,n){done_[f]=n;const all=Object.values(FILES).reduce((a,b)=>a+b),p=Math.floor(Object.values(done_).reduce((a,b)=>a+b,0)/all*100);el('pg').value=p;el('tip').textContent='লোড হচ্ছে… '+p+'%'}
+const run=f=>new Promise((ok,no)=>{let bad;const h=e=>bad=e.message;addEventListener('error',h);const s=document.createElement('script');s.src=URL.createObjectURL(got[f]);s.onload=()=>{removeEventListener('error',h);bad?no(new Error(bad)):ok()};s.onerror=no;document.body.append(s)});
+async function boot(){if(booting||ready)return;booting=true;el('retry').hidden=true;let f;
+try{for(f in FILES)if(!got[f])await get(f)}catch(e){el('tip').textContent='লোড হয়নি: '+f+' — ফাইলটি আছে কিনা ও ইন্টারনেট দেখুন।';el('retry').hidden=false;booting=false;return}
+try{for(f of['three.min.js','game.js','app.js'])await run(f)}catch(e){el('tip').textContent='গেম চালু হয়নি ('+f+'): '+(e.message||'');el('retry').hidden=false;el('retry').onclick=()=>location.reload();return}
+ready=true;show('home');update()}
+el('retry').onclick=boot;boot();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></html>

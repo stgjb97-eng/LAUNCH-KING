@@ -34,9 +34,29 @@ $('bu').onclick=async()=>{const c=40000*(P.up+1);if(P.up<6&&await ask('আপগ
 $('br').onclick=()=>{const c=(200-P.hp-P.fuel)*150;if(pay(c))P.hp=P.fuel=100;menu()};
 let ac;function tone(f,t,v){if(!S.sound)return;ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
 function horn(){const f=[110,160,220][P.horn];tone(f,1.4,.15);tone(f*1.26,1.4,.1)}
-const GN=['FULL','HALF','SLOW','STOP','SLOW','HALF','FULL','ASTERN'],GV=[1,.65,.35,0,-.15,-.25,-.35,-.45],GY=[25,34.6,43.9,53,64.1,72.8,81.2,89.3];
-GV.forEach((v,i)=>{const b=document.createElement('button');b.style.top=GY[i]+'%';b.ariaLabel=GN[i];b.onclick=()=>{G.g=i;G.ap=0;ui()};$('gear').append(b)});
-function ui(){[...$('gear').querySelectorAll('button')].forEach((b,i)=>b.className=i==G.g?'on':'');$('ap').className=G.ap?'on':'';$('ff').className=G.ff>1?'on':'';$('lt').className=G.lt?'on':''}
+const GN=['FULL','HALF','SLOW','STOP','SLOW','HALF','FULL','ASTERN'],GV=[1,.65,.35,0,-.15,-.3,-.45,-.6];
+// throttle lever: only #lever moves. G.g is the single source of truth.
+// LY = lever offset per notch, LB = tap row of each fixed label (% of control height)
+const LY=[-170,-113,-56,1,59,116,173,230],LB=[37.2,45.5,53.9,62,71.6,78.9,85.9,92.9];
+const TH=$('gear'),LV=$('lever'),MK=$('mark');let drag=null,pos=3,shown='';
+function lever(){const p=drag==null?(G?G.g:3):pos,k=p+'|'+(G?G.g:3);if(k==shown)return;shown=k;
+ const i=Math.floor(p),y=LY[i]+((LY[i+1]??LY[i])-LY[i])*(p-i);LV.style.transform=`translateY(${y/1391*100}%)`;MK.style.top=LB[G?G.g:3]+'%'}
+function shift(i){G.ap=0;if(i!=G.g){G.g=i;if(navigator.vibrate)navigator.vibrate(i==3?30:12);tone(90,.05,.12)}ui();lever()}
+const yAt=e=>{const r=TH.getBoundingClientRect();return(e.clientY-r.top)/r.height*1391};
+function move(e){if(!drag||e.pointerId!=drag.id)return;e.preventDefault();
+ const y=Math.max(LY[0],Math.min(LY[7],yAt(e)-drag.off));let i=0;while(i<6&&y>LY[i+1])i++;pos=i+(y-LY[i])/(LY[i+1]-LY[i]);shift(Math.round(pos));lever()}
+TH.onpointerdown=e=>{if(!G||drag)return;e.preventDefault();e.stopPropagation();
+ const y=yAt(e),r=TH.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,top=LY[G.g]+170;
+ // a tap on a fixed label jumps there; anywhere else grabs the lever
+ const label=x>380&&y>top+200||x>480;
+ pos=G.g;drag={id:e.pointerId,off:y-LY[G.g]};TH.setPointerCapture(e.pointerId);TH.classList.add('drag');
+ if(label){let n=0;LB.forEach((v,i)=>{if(Math.abs(v*13.91-y)<Math.abs(LB[n]*13.91-y))n=i});pos=n;drag.off=y-LY[n];shift(n)}
+ G.ap=0;ui();lever()};
+TH.onpointermove=move;
+TH.onpointerup=TH.onpointercancel=TH.onlostpointercapture=e=>{if(!drag||e.pointerId!=drag.id)return;drag=null;TH.classList.remove('drag');lever()};
+TH.oncontextmenu=TH.ondragstart=()=>false;
+(function loop(){lever();requestAnimationFrame(loop)})();
+function ui(){$('ap').className=G.ap?'on':'';$('ff').className=G.ff>1?'on':'';$('lt').className=G.lt?'on':''}
 let grab=null;const W=$('wh'),ang=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
 W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCapture(e.pointerId);grab=ang(e);G.ap=0;ui()};
 W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.5,-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;

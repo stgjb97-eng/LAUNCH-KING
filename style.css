@@ -15,9 +15,10 @@ h1{color:#ffcc45;font:800 38px Georgia,serif}progress{width:100%;accent-color:#f
 #game{position:fixed;inset:0;display:none}canvas#c{width:100%;height:100%}
 .h{position:absolute;background:#04101fbb;border-radius:12px;padding:6px 10px;font-size:13px}
 #wh{position:absolute;left:8px;bottom:8px;width:min(38vh,38vw);touch-action:none}
-#gear{position:absolute;right:4px;bottom:4px;height:min(68vh,62vw)}#gear img{height:100%;display:block}
-#gear button{position:absolute;left:48%;width:47%;height:6.6%;background:none;padding:0;border-radius:20px}
-#gear button.on{background:#38e1c655}
+#gear{position:absolute;right:4px;bottom:4px;aspect-ratio:800/1391;touch-action:none;cursor:grab;z-index:2}
+#gear img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lever{transition:transform .18s cubic-bezier(.3,1.5,.6,1)}#gear.drag #lever{transition:none}
+#mark{position:absolute;left:48.4%;width:45.6%;height:6.4%;transform:translateY(-50%);border-radius:20px;box-shadow:0 0 0 2px #38e1c6,0 0 8px #38e1c6;pointer-events:none}
 #msg{left:50%;top:30%;transform:translateX(-50%);text-align:center;width:max-content;max-width:70%}
 .rot #game{right:auto;bottom:auto;left:100vw;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
 

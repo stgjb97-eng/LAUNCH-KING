@@ -16,9 +16,9 @@
 <canvas class="h" id="map" width="90" height="90" style="left:8px;top:90px;padding:0"></canvas>
 <div class="h" id="msg"></div><img id="wh" src="img1.webp" alt="হাল">
 <button class="g" id="horn" style="position:absolute;left:calc(min(38vh,38vw) + 16px);bottom:14px">📯 হর্ন</button>
-<div id="gear"><img src="img3.webp" alt="গিয়ার"></div></div>
+<div id="gear" role="slider" aria-label="থ্রটল লিভার"><img src="gearbase.webp" alt=""><div id="mark"></div><img id="lever" src="lever.webp" alt="লিভার"></div></div>
 <script>
-const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "img3.webp": 60954, "three.min.js": 603445, "game.js": 50208, "app.js": 3555, "ui.js": 6231},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');
+const FILES={"ship.jpg": 322600, "img1.webp": 49036, "img2.webp": 126318, "gearbase.webp": 89328, "lever.webp": 27490, "three.min.js": 603445, "game.js": 51730, "app.js": 3555, "ui.js": 6392},el=i=>document.getElementById(i),coarse=matchMedia('(pointer:coarse)').matches,tall=matchMedia('(orientation:portrait)');
 let stay=false,deferred=null,booting=false,ready=false;const got={};
 const cfg=()=>{try{return JSON.parse(localStorage.lks||'{}')}catch(e){return{}}};
 const auto=()=>typeof S=='object'?S.auto:cfg().auto;

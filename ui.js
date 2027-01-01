@@ -1,15 +1,15 @@
 (()=>{
 const css=document.createElement('style');css.textContent=`
 #game{--k:1}#game>div:has(>#wn){display:none!important}
-#game>.h.row{background:none;padding:0;right:8px;top:8px;display:grid;grid-template-columns:repeat(7,auto);gap:6px;justify-items:stretch}
-#game>.h.row button,#bk{width:44px;height:44px;padding:0;background:#0b1118cc;border:1px solid #ffffff2e;border-radius:12px;font-size:19px}
+#game>.h.row{background:#07131edb;padding:5px;right:8px;top:8px;display:flex;align-items:center;gap:5px;max-width:calc(100vw - 16px);overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid #ffffff24;border-radius:14px;backdrop-filter:blur(8px)}#game>.h.row::-webkit-scrollbar{display:none}
+#game>.h.row button,#bk{min-width:54px;height:40px;padding:0 9px;background:#0b1118cc;border:1px solid #ffffff2e;border-radius:9px;font-size:11px;font-weight:800;letter-spacing:.35px;white-space:nowrap}#game>.h.row button.on{background:#e9b83e;color:#101820;border-color:#ffe08a}
 #game>.h.row button.on{background:#f4c24a;color:#1b1200;outline:0}
 #m2{grid-column:1/7;grid-row:1;justify-self:end;align-self:center;background:#0b1118cc;border-radius:12px;padding:10px 14px;color:#ffd35a;font-weight:700}
-#game>.h.row #pa{grid-column:7;grid-row:1}#game>.h.row #fs{display:none}
+#game>.h.row #pa{background:#b7192b;color:#fff}#lt{touch-action:none;cursor:ew-resize}#game>.h.row #fs{display:none}#topStats{font-size:10px;font-weight:800;letter-spacing:.25px;color:#f8d77a;padding:0 7px;white-space:nowrap}
 #bk{position:absolute;left:8px;top:8px}#info{left:60px!important}#map{top:100px!important;border-radius:50%}
-#wh{width:calc(min(38vh,38vw)*var(--k))!important}#game{--gh:min(calc(80vh*var(--k)),calc(100vh - 106px))}#gear{height:var(--gh)!important}
+#wh{width:calc(min(38vh,38vw)*var(--k))!important}#game{--gh:min(calc(80vh*var(--k)),calc(100vh - 106px))}#gear{height:var(--gh)!important;right:max(7px,env(safe-area-inset-right));bottom:max(7px,env(safe-area-inset-bottom));width:auto;max-width:34vw;filter:drop-shadow(0 8px 14px #0009)}
 @media(min-width:800px){#game{--gh:min(calc(80vh*var(--k)),calc(100vh - 66px))}#game>.h.row{right:calc(var(--gh)*.575 + 10px)!important}}
-#horn{left:auto!important;right:calc(var(--gh)*.575 + 10px);width:68px;height:68px;border-radius:50%;background:#c4183c;color:#fff;border:3px solid #ff6b85;padding:0;font-size:14px}
+#horn{left:auto!important;right:calc(var(--gh)*.575 + 10px);width:58px;height:58px;border-radius:50%;background:#c4183c;color:#fff;border:3px solid #ff6b85;padding:0;font-size:14px}
 #fade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 .ov{position:absolute;inset:0;z-index:20;background:#050a10b8;display:flex;align-items:center;justify-content:center;padding:10px}.ov[hidden]{display:none}
 .bx{background:#0d141df2;border:1px solid #ffffff22;border-radius:18px;padding:12px 14px;width:min(620px,100%);max-height:100%;overflow:auto;text-align:center}
@@ -18,9 +18,16 @@ const css=document.createElement('style');css.textContent=`
 #x{position:sticky;top:0;float:right;min-width:44px}`;document.head.append(css);
 const G$=$('game'),el=(t,id,h)=>{const e=document.createElement(t);e.id=id;e.innerHTML=h||'';return e};
 const fade=el('canvas','fade');$('c').after(fade);
-const bk=el('button','bk','←'),dn=el('button','dn'),st=el('button','st','⚙️'),sn=el('button','sn');
+const bk=el('button','bk','←'),dn=el('button','dn'),st=el('button','st','SET'),sn=el('button','sn','SOUND');
 G$.append(bk);$('pa').before(dn);$('pa').parentNode.append(st,sn);
-bk.ariaLabel='ফিরে যান';st.ariaLabel='সেটিংস';sn.ariaLabel='শব্দ';dn.ariaLabel='দিন/রাত';$('lt').textContent='💡';$('ap').textContent='🤖';$('ap').ariaLabel='অটো';
+const topStats=el('span','topStats','FUEL 100% · HULL 100%');$('m2').before(topStats);
+let lightDrag=null,lightMoved=false;
+$('lt').onpointerdown=e=>{if(!G)return;e.preventDefault();e.stopPropagation();lightDrag={id:e.pointerId,x:e.clientX};lightMoved=false;$('lt').setPointerCapture(e.pointerId)};
+$('lt').onpointermove=e=>{if(!lightDrag||lightDrag.id!==e.pointerId)return;const dx=e.clientX-lightDrag.x;if(Math.abs(dx)>1){lightMoved=true;G.lyaw=(G.lyaw||0)+dx*.012;lightDrag.x=e.clientX}};
+$('lt').onpointerup=$('lt').onpointercancel=e=>{if(!lightDrag||lightDrag.id!==e.pointerId)return;lightDrag=null;};
+$('lt').onclick=e=>{if(lightMoved){lightMoved=false;return}if(G){G.lt^=1;sync()}};
+
+bk.ariaLabel='ফিরে যান';st.ariaLabel='সেটিংস';sn.ariaLabel='শব্দ';dn.ariaLabel='দিন/রাত';$('lt').textContent='LIGHT';$('ap').textContent='AUTO';$('ff').textContent='4×';$('cam').textContent='CAM';$('pa').textContent='PAUSE';dn.textContent='DAY';sn.textContent=S.sound?'SOUND':'MUTE';st.textContent='SET';$('lt').title='আলো জ্বালাতে চাপ দিন; আলো ঘোরাতে বাটনটি ডানে-বামে টানুন';$('ap').ariaLabel='অটো পাইলট';
 const panel=el('div','panel'),quit=el('div','quit');panel.className=quit.className='ov';panel.hidden=quit.hidden=true;G$.append(panel,quit);
 let K=1,rnd=false,next=0,pauseReturn=false;try{K=+localStorage.lkk||1}catch(e){}
 const size=()=>G$.style.setProperty('--k',K);size();
@@ -29,7 +36,7 @@ function smooth(change){fade.width=$('c').width;fade.height=$('c').height;ren.re
  fade.style.transition='none';fade.style.opacity=1;change();draw();hud();fade.offsetWidth;fade.style.transition='opacity 1.6s ease';fade.style.opacity=0;sync()}
 const time=v=>smooth(()=>{G.vn=v;setSky()}),weather=v=>smooth(()=>{G.vw=v;setSky()});
 const roll=()=>{const a=[0,3,2,1,5,4].filter(v=>v!=G.vw);weather(a[Math.random()*a.length|0]);next=G.t+40};
-function sync(){if(!G)return;dn.textContent=G.vn==1?'☀️':'🌙';sn.textContent=S.sound?'🔊':'🔇';if(!panel.hidden)render()}
+function sync(){if(!G)return;dn.textContent=G.vn==1?'NIGHT':'DAY';sn.textContent=S.sound?'SOUND':'MUTE';if(!panel.hidden)render()}
 const rows=()=>[
  ['দিন না রাত',[['☀️ দিন',0],['🌙 রাত',1],['🌇 সূর্যাস্ত',2],['🌅 সূর্যোদয়',3]].map(([n,v])=>[n,G.vn==v,()=>time(v)])],
  ['আবহাওয়া',[['🎲 Random',-1],['☀️ Clear',0],['☁️ Cloudy',3],['🌫 Fog',2],['🌧 Rain',1],['🌧 Heavy rain',5],['⛈ Storm',4]].map(([n,v])=>[n,v<0?rnd:!rnd&&G.vw==v,()=>{rnd=v<0;rnd?roll():weather(v)}])],

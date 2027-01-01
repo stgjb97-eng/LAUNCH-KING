@@ -11,16 +11,17 @@ const D=[['চাঁদপুর',77,0],['বরিশাল',160,1],['পটু
 let P={cash:50000,own:[0],cur:0,col:0,hp:100,fuel:100,up:0,horn:0,nm:{},trips:0,earn:0};
 try{Object.assign(P,JSON.parse(localStorage.lk||'{}'))}catch(e){}
 const save=()=>{try{localStorage.lk=JSON.stringify(P)}catch(e){}};
-let dest=0,night=0,wx=0,roof=0,G=null;
+let dest=0,origin=0,activeRoute=[],night=0,wx=0,roof=0,G=null;
 const art=new Image;art.src='img2.webp';
 function boat(x,px,py,s,col,i){const d=L[i].d,w=(100+i*3)*s;x.fillStyle='#0d2341';x.beginPath();x.moveTo(px-w,py-30*s);x.lineTo(px+w,py-30*s);x.lineTo(px+w*.75,py);x.lineTo(px-w*.75,py);x.fill();
 for(let k=0;k<d;k++){const q=w*(.95-k*.12),y=py-30*s-(k+1)*30*s;x.fillStyle=col;x.fillRect(px-q,y,q*2,28*s);x.fillStyle=night?'#ffd36a':'#27506f';for(let a=-q+8*s;a<q-12*s;a+=20*s)x.fillRect(px+a,y+7*s,12*s,15*s);x.fillStyle='#f4b62c';x.fillRect(px-q,y,q*2,3*s)}
 x.fillRect(px-2*s,py-(d*30+75)*s,4*s,45*s);x.fillStyle='#c93c4a';x.fillRect(px+2*s,py-(d*30+75)*s,28*s,16*s)}
-function menu(){const l=L[P.cur],x=$('pv').getContext('2d');x.clearRect(0,0,420,230);if(P.cur==19)x.drawImage(art,95,0,230,230);else{x.fillStyle='#1b628a';x.fillRect(0,185,420,45);boat(x,210,200,1.2,cols[P.col],P.cur)}
+function menu(){activeRoute=routeFor(origin,dest+1);const l=L[P.cur],x=$('pv').getContext('2d');x.clearRect(0,0,420,230);if(P.cur==19)x.drawImage(art,95,0,230,230);else{x.fillStyle='#1b628a';x.fillRect(0,185,420,45);boat(x,210,200,1.2,cols[P.col],P.cur)}
 $('cash').textContent=tk(P.cash);$('ln').textContent=`${P.nm[P.cur]||l.n} | ${(l.v+P.up).toFixed(1)} নট | ${l.c} যাত্রী | হাল ${P.hp|0}% | তেল ${P.fuel|0}%`;
 $('bt').textContent=night?'🌙 রাতের ট্রিপ':'☀️ দিনের ট্রিপ';$('bw').textContent=['🌤 পরিষ্কার','🌧 বৃষ্টি ভাড়া+২০%','🌫 কুয়াশা ভাড়া+২০%'][wx];$('bro').textContent=roof?'✅ ছাদে যাত্রী +৩০%, ঝুঁকি':'ছাদে যাত্রী নেই';
-$('dst').innerHTML='';D.forEach((d,i)=>{const b=document.createElement('button');b.className=i==dest?'on':'';b.innerHTML=`<b>${d[0]}</b><br><small>${(rlen(i)||d[1]).toFixed(0)} কিমি নদীপথ · ${tk(fare(i))}</small>`;b.onclick=()=>{dest=i;menu()};$('dst').append(b)});
-$('stat').textContent=`১২টি Auto Route · ক্যাপ্টেনের রেকর্ড: ${P.trips} ট্রিপ, মোট আয় ${tk(P.earn)}`;drawRoute();save()}
+const from=$('from');if(from){from.innerHTML=Array.from({length:D.length+1},(_,i)=>`<option value="${i}">${placeName(i)}</option>`).join('');from.value=String(origin);from.onchange=()=>{origin=+from.value;if(origin===dest+1)dest=(origin===0?0:origin%D.length);menu()}}
+$('dst').innerHTML='';D.forEach((d,i)=>{const b=document.createElement('button');const path=routeFor(origin,i+1);b.className=i==dest?'on':'';b.disabled=!path.length||origin===i+1;b.innerHTML=`<b>${d[0]}</b><br><small>${path.length?(rlen(i)||d[1]).toFixed(0)+' কিমি নদীপথ · '+tk(fare(i)):'সরাসরি রুট নেই'}</small>`;b.onclick=()=>{dest=i;menu()};$('dst').append(b)});
+$('stat').textContent=`১২টি সংরক্ষিত Auto Route · ${placeName(origin)} → ${D[dest][0]} · ক্যাপ্টেনের রেকর্ড: ${P.trips} ট্রিপ, মোট আয় ${tk(P.earn)}`;drawRoute();save()}
 const fare=i=>D[i][1]*L[P.cur].c*.8*(1+(night&&.15)+(wx&&.2)+(roof&&.3));
 function show(id){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('show',e.id==id));$('game').style.display=id=='game'?'block':'none'}
 function garage(){$('list').innerHTML='';L.forEach((l,i)=>{const own=P.own.includes(i),e=document.createElement('button');e.className='card'+(i==P.cur?' on':'')+(i==19?' g':'');e.innerHTML=(i==19?`<img src="${art.src}" width="100%">👑 `:'')+`<b>${l.n}</b><br>${l.v.toFixed(1)} নট · ${l.c} জন<br>${own?'কেনা আছে':tk(l.p)}`;
@@ -59,20 +60,23 @@ TH.oncontextmenu=TH.ondragstart=()=>false;
 function ui(){$('ap').className=G.ap?'on':'';$('ff').className=G.ff>1?'on':'';$('lt').className=G.lt?'on':''}
 let grab=null;const W=$('wh'),ang=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
 W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCapture(e.pointerId);grab=ang(e);G.ap=0;ui()};
-W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.5*(S.steerSensitivity||1),-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
+W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.42*(S.steerSensitivity||1),-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
 $('horn').onclick=()=>{horn();G.o.forEach(o=>{if(o.t&&o.z-G.s<1.5)o.x+=o.x>G.x?.35:-.35})};
 $('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%5;G.ch=G.h;ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
 $('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
 function startTrip(){if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
-const len=8+D[dest][1]/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
-G={s:0,x:0,h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,pause:0,left:0,t:0,hit:0};show('game');ui()}
+const len=8+rlen(dest)/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
+G={s:0,x:W3[origin][0],z:W3[origin][1],h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,lyaw:0,pause:0,left:0,t:0,hit:0,wp:1};show('game');ui()}
 $('go').onclick=startTrip;
-function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
+function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 const T=THREE,LL=p=>[(p[1]-90.41)*1450,(23.71-p[0])*1450];
 const W3=[[23.71,90.41],[23.23,90.65],[22.70,90.37],[22.36,90.33],[22.69,90.65],[22.28,91.10],[21.82,90.12],[22.58,89.97],[22.16,90.12],[22.42,90.55],[22.20,90.95],[22.49,91.45],[21.45,91.97]].map(LL),
 N=W3.concat([[23.55,90.60],[22.92,90.72],[21.85,91.65]].map(LL)),M13=[0,13,1],MB=[0,13,1,14,2],BH=[0,13,1,14,4],
 ROUTE=[M13,MB,[...MB,3],BH,[...BH,10,5],[...MB,3,6],[...MB,7],[...MB,3,8],[...BH,9],[...BH,10],[...BH,10,5,11],[...BH,10,5,11,15,12]];
-const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+function routeFor(from,to){if(from===to)return[from];const adj=Array.from({length:N.length},()=>[]);for(const r of ROUTE)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(!adj[a].includes(b))adj[a].push(b);if(!adj[b].includes(a))adj[b].push(a)}const q=[[from]],seen=new Set([from]);while(q.length){const p=q.shift(),n=p[p.length-1];for(const v of adj[n]){if(seen.has(v))continue;const np=p.concat(v);if(v===to)return np;seen.add(v);q.push(np)}}return[]}
+const placeName=n=>n===0?'ঢাকা':(D[n-1]?.[0]||'নির্বাচিত ঘাট');
+
+const ren=new T.WebGLRenderer({canvas:$('c'),antialias:!matchMedia('(pointer:coarse)').matches,powerPreference:'high-performance',stencil:false,depth:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
 let sc,cam,me,water,ripple,people=[],wake=[],traffic=[],isles=[],rain,big=0;
 const mats={},M=c=>mats[c]||(mats[c]=new T.MeshPhongMaterial({color:c}));
 const add=(p,g,m,x,y,z)=>{const o=new T.Mesh(g,m.isMaterial?m:M(m));o.position.set(x,y,z);p.add(o);return o};
@@ -195,8 +199,8 @@ const pts=new Map();let pin=0,orb=0;$('c').addEventListener('dblclick',()=>{orb=
 $('c').addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size==1)orb+=(e.clientX-o.clientX)*.007*(S.cameraSensitivity||1);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)zm=cl(zm*pin/d,.5,2.2);pin=d}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);pin=0});
 $('c').addEventListener('wheel',e=>zm=cl(zm+e.deltaY*.001,.5,2.2),{passive:true});$('c').style.touchAction='none';
-let Q=1,zm=1,clouds=[],puffs=[],moon,bolt=0,bank={},huts;try{Q=+(localStorage.lkq??1)}catch(e){}
-const DEN=[.35,.65,1,1.3],SEG=[80,140,220,300],PR=[.75,1,1.5,2],V=new T.Vector3(),O=new T.Object3D();
+let Q=1,zm=1,clouds=[],puffs=[],moon,bolt=0,bank={},huts;try{Q=+(localStorage.lkq??1)}catch(e){} if(matchMedia('(pointer:coarse)').matches)Q=Math.min(Q,2);
+const DEN=[.25,.4,.65,.85],SEG=[48,72,104,144],PR=[.65,.8,1,1.2],V=new T.Vector3(),O=new T.Object3D();
 const GEO={t:new T.CylinderGeometry(.7,1,1,6),b:new T.IcosahedronGeometry(1,1),f:new T.ConeGeometry(1,1,4),s:new T.IcosahedronGeometry(1,0),c:new T.CircleGeometry(1,8).rotateX(-Math.PI/2),l:new T.PlaneGeometry(1,1,2,6)};
 {const q=GEO.l.attributes.position;for(let i=0;i<q.count;i++){const v=q.getY(i)+.5,x=q.getX(i)*Math.sin(Math.min(1,v*.9+.08)*3.14);q.setXYZ(i,x,.22*v-.55*v*v-Math.abs(x)*.25,v)}GEO.l.computeVertexNormals()}
 let chunks={},C;const FM={},leaf=c=>FM[c]||(FM[c]=new T.MeshPhongMaterial({color:c,side:T.DoubleSide}));
@@ -237,7 +241,8 @@ function banks(){const done=[];for(const q of ROUTE)for(let j=1;j<q.length;j++){
 const dot=tex(64,64,q=>{const g=q.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');q.fillStyle=g;q.fillRect(0,0,64,64)});
 const sprite=(o,w,h)=>{const m=new T.Sprite(new T.SpriteMaterial(Object.assign({map:dot,transparent:true,depthWrite:false},o)));m.scale.set(w,h,1);sc.add(m);return m};
 let RT,trail=[],trT=0;const mirror=new T.PerspectiveCamera(),clipY=new T.Plane(new T.Vector3(0,1,0),-.4),SZ=new T.Vector2();
-function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);U.rk.value=Q>1?1:0;if(Q<2)return;const w=SZ.x>>1,h=SZ.y>>1;
+let reflectFrame=0;
+function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);U.rk.value=Q>0?1:0;if(Q<1)return;const mobile=matchMedia('(pointer:coarse)').matches;if(mobile&&(reflectFrame++%2))return;const scale=(mobile ? (Q==1?.22:.32) : .5),w=Math.max(256,Math.floor(SZ.x*scale)),h=Math.max(160,Math.floor(SZ.y*scale));
  if(!RT)RT=new T.WebGLRenderTarget(w,h);else if(RT.width!=w||RT.height!=h)RT.setSize(w,h);
  mirror.copy(cam);mirror.position.y=-cam.position.y;const k=G.cam==2?50:8,fx=Math.sin(G.ch+orb),fz=Math.cos(G.ch+orb);mirror.lookAt(G.x+fx*k,-(G.cam==2?7:3),G.z+fz*k);
  water.visible=false;ren.clippingPlanes=[clipY];ren.setRenderTarget(RT);ren.render(sc,mirror);ren.setRenderTarget(null);ren.clippingPlanes=[];water.visible=true;U.refl.value=RT.texture}
@@ -250,8 +255,8 @@ function fx2(fx,fz){wakeTrail(fx,fz);lod();const hi=G.vt2;sunL.target.position.s
  puffs=puffs.filter(p=>{p.t-=.018;p.m.position.y+=p.up;p.m.scale.multiplyScalar(1.025);p.m.material.opacity=p.t*.5;if(p.t>0)return 1;sc.remove(p.m);p.m.material.dispose();return 0});
  if(storm){if(R()<.006){bolt=8;tone(45,1.2,.25)}hemi.intensity=bolt>0?(bolt--%3?2.2:.4):n?.25:.45}}
 function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m.map)m.map.dispose()});bank={};clouds=[];puffs=[];ren.setPixelRatio(Math.min(devicePixelRatio,PR[Q]));sc=new T.Scene();cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,1,1600);people=[];wake=[];traffic=[];isles=[];WIN=[];
- hemi=new T.HemisphereLight(0xe0f0ff,0x4a5535,.75);sunL=new T.DirectionalLight(0xffdfa8,.9);sunL.position.set(-100,90,60);lamp=new T.PointLight(0xfff0b0,0,110);sc.add(hemi,sunL,lamp,sunL.target);chunks={};
- ren.shadowMap.enabled=Q>0;ren.shadowMap.type=T.PCFSoftShadowMap;sunL.castShadow=Q>0;const sz=[512,1024,2048,2048][Q];sunL.shadow.mapSize.set(sz,sz);sunL.shadow.bias=-.001;Object.assign(sunL.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:10,far:600});sunL.shadow.camera.updateProjectionMatrix();
+ hemi=new T.HemisphereLight(0xe0f0ff,0x4a5535,.75);sunL=new T.DirectionalLight(0xffdfa8,.9);sunL.position.set(-100,90,60);lamp=new T.SpotLight(0xffe6a0,0,210,Math.PI/5,0.55,1.4);lamp.castShadow=false;sc.add(hemi,sunL,lamp,lamp.target);chunks={};
+ ren.shadowMap.enabled=Q>0;ren.shadowMap.type=T.PCFSoftShadowMap;sunL.castShadow=Q>0;const sz=[0,512,768,1024][Q];sunL.shadow.mapSize.set(sz,sz);sunL.shadow.bias=-.001;Object.assign(sunL.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:10,far:600});sunL.shadow.camera.updateProjectionMatrix();
  const wg=new T.PlaneGeometry(1600,1600,SEG[Q],SEG[Q]);wg.rotateX(-Math.PI/2);water=add(sc,wg,water_mat(),0,0,0);water.frustumCulled=false;
  huts=winTex('#6b5640',3);TIN=new T.MeshPhongMaterial({shininess:40,map:tex(128,64,q=>{for(let i=0;i<128;i+=8){q.fillStyle=i%16?'#9aa4a8':'#727c80';q.fillRect(i,0,8,64)}q.fillStyle='#9a4a2466';for(let i=0;i<14;i++)q.fillRect(R()*120,R()*56,5+R()*14,4+R()*18)})});
  ['ঢাকা সদরঘাট',...D.map(d=>d[0])].forEach((n,i)=>ghat(n,W3[i][0],W3[i][1],i));
@@ -271,13 +276,13 @@ function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose()
  moon=sprite({color:0xfff6d0,fog:false},55,55);G.vn=night?1:0;G.vw=wx;setSky()}
 $('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
  G={x:14,z:0,h:0,r:0,v:0,g:3,s:0,o:[],ap:0,ff:1,cam:0,lt:night,pause:0,t:0,hit:0,pax:0,note:''};show('game');build();ui()};
-function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[D[dest][0],pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
+function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 function bump(d){if(G.hit>0)return;G.hit=2;P.hp-=d*(roof?1.5:1);G.v*=-.3;tone(60,.4,.3)}
 function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  if(G.pax<cap){G.pax=Math.min(cap,G.pax+cap*dt/7);if(people.length<14&&R()<dt*8)people.push({m:person(sc,0,0,0),t:0,a:R()*30-15});G.v=0;G.g=3;G.note='যাত্রী উঠছে '+(G.pax|0)+'/'+cap}
  else{const dx=p[0]+14-G.x,dz=p[1]-G.z,dist=Math.hypot(dx,dz);
   G.note=dist<120?'সবুজ জায়গায় ঘাটের পাশাপাশি রেখে STOP দিন':'';
-  if(G.ap){const rt=ROUTE[dest];G.wp=G.wp||1;let tx=dx,tz=dist>90?dz-60:dz;
+  if(G.ap){const rt=activeRoute;G.wp=G.wp||1;let tx=dx,tz=dist>90?dz-60:dz;
    if(G.wp<=rt.length-1){const last=G.wp==rt.length-1,n=N[rt[G.wp]];tx=n[0]+(last?60:90)-G.x;tz=n[1]-(last?140:0)-G.z;if(Math.hypot(tx,tz)<(last?45:110)||dist<60)G.wp++}
    const end=G.wp>rt.length-1,want=Math.atan2(!end||dist>25?tx:0,!end||dist>25?tz:1),e=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));G.r=cl(-e*2,-1,1);G.g=!end||dist>130?0:dist>60?1:Math.abs(dz)>8?2:3;ui()}
   else if(grab==null)G.r*=1-dt*.5;
@@ -298,7 +303,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
- stars.position.set(G.x,0,G.z);lamp.position.set(G.x+fx*30,10,G.z+fz*30);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=1.8*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(9,60,20,1,true),new T.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:.09,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.visible=G.lk>.02;me.beam.material.opacity=.09*G.lk;
+ stars.position.set(G.x,0,G.z);const la=G.h+(G.lyaw||0),lx=Math.sin(la),lz=Math.cos(la);lamp.position.set(G.x+lx*7,10,G.z+lz*7);lamp.target.position.set(G.x+lx*150,1,G.z+lz*150);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=3.4*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(19,92,28,1,true),new T.MeshBasicMaterial({color:0xffefb0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.rotation.y=G.lyaw||0;me.beam.visible=G.lk>.02;me.beam.material.opacity=.16*G.lk;
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
@@ -306,11 +311,11 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm,up*zm*(gd<130?1.15:1),G.z-Math.cos(G.ch+orb+side)*bk*zm),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look,G.cam==3?7:3,G.z+Math.cos(G.ch+orb+side)*look);fx2(fx,fz);reflect();ren.render(sc,cam)}
 function hud(){const p=W3[dest+1],d=remain()/13;
  $('info').innerHTML=`গন্তব্য: <b>${D[dest][0]}</b><br>${d.toFixed(1)} কিমি বাকি · যাত্রী ${G.pax|0}<br>${(Math.abs(G.v)/2).toFixed(1)} নট · ${GN[G.g]} · হাল ${P.hp|0}% · তেল ${P.fuel|0}%`;
- $('m2').textContent=tk(P.cash);$('wh').style.transform=`rotate(${G.r*150}deg)`;$('msg').textContent=G.note;$('msg').hidden=!G.note;
+ $('m2').textContent=tk(P.cash);const meta=$('topStats');if(meta)meta.textContent=`FUEL ${P.fuel|0}%  ·  HULL ${P.hp|0}%`;$('wh').style.transform=`rotate(${G.r*150}deg)`;$('msg').textContent=G.note;$('msg').hidden=!G.note;
  mini()}
 const NAMES=()=>['ঢাকা',...D.map(d=>d[0])];
-const remain=()=>{const r=ROUTE[dest];let i=Math.min(G.wp||1,r.length-1),n=N[r[i]],d=Math.hypot(n[0]-G.x,n[1]-G.z);for(;i<r.length-1;i++)d+=Math.hypot(N[r[i+1]][0]-N[r[i]][0],N[r[i+1]][1]-N[r[i]][1]);return d};
-const rlen=i=>ROUTE[i].reduce((a,n,j)=>j?a+Math.hypot(N[n][0]-N[ROUTE[i][j-1]][0],N[n][1]-N[ROUTE[i][j-1]][1]):0,0)/13;
+const remain=()=>{const r=activeRoute;let i=Math.min(G.wp||1,r.length-1),n=N[r[i]],d=Math.hypot(n[0]-G.x,n[1]-G.z);for(;i<r.length-1;i++)d+=Math.hypot(N[r[i+1]][0]-N[r[i]][0],N[r[i+1]][1]-N[r[i]][1]);return d};
+const rlen=i=>{const r=routeFor(origin,i+1);return r.reduce((a,n,j)=>j?a+Math.hypot(N[n][0]-N[r[j-1]][0],N[n][1]-N[r[j-1]][1]):0,0)/13};
 function river(m,pts,w,seed=1){const P2=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1];for(const t of[.25,.5,.75,1]){const o=t<1?Math.sin(t*9+i*seed)*.055:0;P2.push([a[0]+dx*t-dz*o,a[1]+dz*t+dx*o])}}
  for(const[c,e]of[['#8d9a72',14],['#5f9196',0]]){m.strokeStyle=c;m.lineWidth=w+e;m.beginPath();P2.forEach((p,i)=>m[i?'lineTo':'moveTo'](...p));m.stroke()}}
 function world(m,w,h,v,u,labels,dash){m.setTransform(1,0,0,1,0,0);m.fillStyle='#38492c';m.fillRect(0,0,w,h);m.setTransform(v.k,0,0,v.k,w/2-v.x*v.k,h/2-v.z*v.k);m.lineCap=m.lineJoin='round';
@@ -327,7 +332,7 @@ function world(m,w,h,v,u,labels,dash){m.setTransform(1,0,0,1,0,0);m.fillStyle='#
  for(const[la,lo,a,b]of[[22.35,91.06,60,140],[22.49,91.45,45,130],[22.18,90.93,40,100],[22.5,90.72,60,260],[22.0,90.7,45,70],[21.95,91.0,50,40]]){const p=LL([la,lo]);m.fillStyle='#4a5c33';m.strokeStyle='#8d9a72';m.lineWidth=10;m.beginPath();m.ellipse(p[0]+(a>44&&lo>91.3?0:55),p[1],a,b,-.4,0,7);m.stroke();m.fill()}
  m.fillStyle='#d5e4cfcc';m.font=`italic ${15*u/v.k}px serif`;for(const[t,la,lo]of[['পদ্মা',23.5,90.15],['মেঘনা',23.0,90.72],['মেঘনা মোহনা',22.62,90.95],['তেঁতুলিয়া',22.15,90.55],['বলেশ্বর',22.05,89.8],['সুন্দরবন',22.0,89.5],['বঙ্গোপসাগর',21.6,90.8]])m.fillText(t,...LL([la,lo]));
  const path=r=>{m.beginPath();r.forEach((n,i)=>m[i?'lineTo':'moveTo'](...N[n]))};
- path(ROUTE[dest]);m.strokeStyle='#0009';m.lineWidth=7*u/v.k;m.stroke();m.setLineDash([10*u/v.k,7*u/v.k]);m.lineDashOffset=-dash*u/v.k;m.strokeStyle='#ffe14d';m.lineWidth=3.5*u/v.k;m.stroke();m.setLineDash([]);
+ path(activeRoute);m.strokeStyle='#0009';m.lineWidth=7*u/v.k;m.stroke();m.setLineDash([10*u/v.k,7*u/v.k]);m.lineDashOffset=-dash*u/v.k;m.strokeStyle='#ffe14d';m.lineWidth=3.5*u/v.k;m.stroke();m.setLineDash([]);
  const nm=NAMES();W3.forEach((p,i)=>{const on=i==dest+1,r=(on||!i?7:5)*u/v.k;m.fillStyle=!i?'#28c76f':'#e02f3a';m.strokeStyle='#fff';m.lineWidth=2*u/v.k;m.beginPath();m.arc(p[0],p[1],r,0,7);m.fill();m.stroke();
   if(labels){m.font=`700 ${13*u/v.k}px sans-serif`;m.strokeStyle='#000c';m.lineWidth=3.5*u/v.k;m.fillStyle=on?'#ffe14d':'#fff';const x=p[0]+9*u/v.k,z=p[1]+4*u/v.k;m.strokeText(nm[i],x,z);m.fillText(nm[i],x,z)}});
  if(G&&G.x!=null){m.save();m.translate(G.x,G.z);m.rotate(Math.PI-G.h);m.scale(u/v.k,u/v.k);m.fillStyle='#ffb000';m.strokeStyle='#000';m.lineWidth=1.5;m.beginPath();m.moveTo(0,-11);m.lineTo(7,8);m.lineTo(0,4);m.lineTo(-7,8);m.closePath();m.fill();m.stroke();m.restore()}}
@@ -338,7 +343,7 @@ wm.innerHTML='<canvas id="wc" style="width:100%;height:100%;touch-action:none"><
 const view={x:450,z:1600,k:.2},mp=new Map();let mo=0,moved=0,pd=0,dd=0;
 const zoom=f=>view.k=cl(view.k*f,.08,2.5);
 function frame(){if(!mo)return;const c=$('wc'),r=Math.min(devicePixelRatio,2),w=c.clientWidth*r|0,h=c.clientHeight*r|0;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
- world(c.getContext('2d'),w,h,{x:view.x,z:view.z,k:view.k*r},r,1,dd+=.4);$('wd').textContent=`ঢাকা → ${D[dest][0]} · নদীপথে প্রায় ${rlen(dest)|0} কিমি`+(G?` · বাকি ${remain()/13|0} কিমি`:'');requestAnimationFrame(frame)}
+ world(c.getContext('2d'),w,h,{x:view.x,z:view.z,k:view.k*r},r,1,dd+=.4);$('wd').textContent=`${placeName(origin)} → ${D[dest][0]} · নদীপথে প্রায় ${rlen(dest)|0} কিমি`+(G?` · বাকি ${remain()/13|0} কিমি`:'');requestAnimationFrame(frame)}
 function openMap(){if(mo)return;mo=1;wm.style.display='block';view.k=cl(Math.min(innerWidth/3000,innerHeight/3500),.08,2.5);view.x=450;view.z=1600;if(G)G.pause=1;frame()}
 $('wx0').onclick=()=>{mo=0;wm.style.display='none';if(G)G.pause=0};$('wzi').onclick=()=>zoom(1.4);$('wzo').onclick=()=>zoom(1/1.4);$('wzm').onclick=()=>{const p=G?[G.x,G.z]:W3[0];view.x=p[0];view.z=p[1];view.k=.6};
 const wc2=$('wc');wc2.onpointerdown=e=>{mp.set(e.pointerId,[e.clientX,e.clientY]);if(mp.size==1)moved=0;wc2.setPointerCapture(e.pointerId)};

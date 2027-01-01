@@ -62,3 +62,26 @@ body.fs #port .fsb{display:none}#retry[hidden]{display:none}
 .pause-box p{background:#ffffff0d;padding:10px;border-radius:9px;text-align:left}
 @media(max-height:520px){#home{gap:9px;padding-top:10px}#home .logo{font-size:clamp(38px,11vh,58px)}#home #play{min-height:52px}#home #cap{min-height:46px}#home .o{min-height:42px}#port{gap:6px}#port #rt{max-height:25vh}}
 @media(max-width:620px){#home{padding-left:6vw;background-position:58% center}#home .row{gap:8px}#home .o{min-width:calc(50vw - 28px);font-size:13px}#home #cap{min-width:130px}#home #play{width:min(230px,55vw)}}
+
+
+/* Performance + control polish: mobile landscape */
+#gear{isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none}
+#gear img{object-fit:contain;user-select:none;-webkit-user-drag:none}
+#lever{transition:transform .14s ease-out!important;will-change:transform}
+#gear.drag #lever{transition:none!important}
+#mark{box-shadow:0 0 0 2px #e8bd4d,0 0 9px #e8bd4d;background:#e8bd4d22}
+#wh{filter:drop-shadow(0 5px 10px #0009);touch-action:none}
+#game>.h{backdrop-filter:blur(7px)}
+@media(max-height:520px){
+ #game>.h.row{gap:4px;padding:4px;max-width:calc(100vw - 12px)}
+ #game>.h.row button{min-width:48px;height:36px;font-size:10px}
+ #topStats{font-size:9px}
+ #gear{max-height:76vh!important}
+}
+@media(pointer:coarse){
+ #game canvas#c{touch-action:none}
+ #gear{max-width:31vw}
+}
+
+#port #from{width:min(100%,520px);min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid #e8bd4d;background:#102b40;color:#fff;font:700 16px inherit}
+#port #dst button:disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed}

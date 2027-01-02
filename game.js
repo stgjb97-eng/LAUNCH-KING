@@ -169,9 +169,9 @@ float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,
 vec2 wk(vec2 p){vec2 r=p-boat.xy;float b=17.-dot(r,boat.zw),q=dot(r,vec2(boat.w,-boat.z));if(b<0.)return vec2(0.);
  float a=abs(q)-(4.+b*.36),w=exp(-a*a/9.)*exp(-b/80.)*spd,s=max(b-30.,0.),c=b>30.?exp(-q*q/(18.+s*1.5))*exp(-s/65.)*spd:0.;
  return vec2(w*1.3*sin(b*.55-t*7.)+c*.35*sin(b*.9-t*9.),c+w*.7);}`;
-const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},sl:{value:0},spa:{value:0},spk:{value:0},rn:{value:0},sky:{value:new T.Color()},top:{value:new T.Color()},mud:{value:new T.Color(0x6b5830)},sdir:{value:new T.Vector3(-.5,.65,.57)},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
+const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},sl:{value:0},spa:{value:0},spk:{value:0},hdr:{value:null},hk:{value:0},rn:{value:0},sky:{value:new T.Color()},top:{value:new T.Color()},mud:{value:new T.Color(0x6b5830)},sdir:{value:new T.Vector3(-.5,.65,.57)},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
 vertexShader:WAVE+`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=wave(p.xz)+wk(p.xz).x;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-fragmentShader:WAVE+`uniform float night,sl,rn,fn,ff,spa,spk;uniform vec3 sky,sun,top,mud,sdir;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
+fragmentShader:WAVE+`uniform float night,sl,rn,fn,ff,spa,spk,hk;uniform sampler2D hdr;uniform vec3 sky,sun,top,mud,sdir;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 float H(vec2 p,float d){float k=exp(-d/220.);return wave(p)+wk(p).x+k*(.38*ns(p*.35+vec2(t*.6,t*.35))+.16*ns(p*.9-vec2(t*.9,-t*.5)));}
@@ -190,6 +190,7 @@ void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),h=H(p,d);vec3 n=norma
  float tf=0.;if(dot(bp,bp)<160000.)for(int i=0;i<19;i++){vec2 a=trail[i],e=trail[i+1]-a,pa=p-a;float h2=clamp(dot(pa,e)/max(dot(e,e),.01),0.,1.),dd2=length(pa-e*h2),age=(float(i)+h2)/19.,side=dd2-(5.+age*15.);
   tf=max(tf,max(exp(-side*side/(2.5+age*9.)),exp(-dd2*dd2/22.)*(1.-age))*(1.-age));}
  c=mix(c,mix(vec3(.83,.84,.79),vec3(.32,.38,.46),night),clamp(tf*spd*smoothstep(.34,.76,ns(p*.9+t*.7)*.55+ns(p*2.7-t)*.45)*1.2,0.,.78));
+ if(hk>0.){vec3 hd=reflect(-v,n);c=mix(c,texture2D(hdr,vec2(atan(hd.z,hd.x)*.15915+.5,asin(clamp(hd.y,0.,1.))*.3183+.5)).rgb,clamp(fr,0.,.6)*hk);}
  vec2 sd=w.xz-boat.xy;float sr=max(length(sd),1.),sb=pow(abs(dot(sd/sr,vec2(sin(spa),cos(spa)))),80.);c+=vec3(.55,.52,.4)*sb*exp(-sr/75.)*smoothstep(8.,25.,sr)*spk*(.6+.8*ns(w.xz*.8+t*2.));
  gl_FragColor=vec4(mix(c,sky,smoothstep(fn,ff,d)),1.);}`});
 let hemi,sunL,lamp,rainL,stars;

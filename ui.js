@@ -106,3 +106,30 @@ setInterval(()=>{const play=$('game').style.display=='block'&&typeof G=='object'
  if(!A)return;const on=play&&!G.pause&&S.sound&&!document.hidden,v=on?Math.min(1,Math.abs(G.v)/18):0,k=S.soundVolume??.8,t=A.currentTime;
  eo.frequency.setTargetAtTime(38+v*45,t,.3);eg.gain.setTargetAtTime(on?(.035+v*.05)*k:0,t,.2);wg.gain.setTargetAtTime(on?(.01+v*.09)*k:0,t,.3)},250);
 })();
+
+;(()=>{ // PBR: textures from the asset pack on launches, wood piers and the river
+const load=(f,rep,srgb)=>{const t=new T.TextureLoader().load('pbr_'+f);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);if(srgb)t.encoding=T.sRGBEncoding;return t};
+let K,env,envFor;const cache=new Map(),done=new WeakSet();
+function init(){K={paint:{normalMap:load('paint_n.png',3),roughnessMap:load('paint_r.png',3),metalness:.08,roughness:.9},
+ wood:{map:load('wood_c.png',2),normalMap:load('wood_n.png',2),roughnessMap:load('wood_r.png',2),metalness:0,roughness:1},
+ metal:{normalMap:load('metal_n.png',1),roughnessMap:load('metal_r.png',1),metalness:.7,roughness:.8},
+ glass:{roughnessMap:load('glass_r.png',1),metalness:.35,roughness:.5}};
+ const sky=load('sky.jpg',1,true);sky.mapping=T.EquirectangularReflectionMapping;
+ new T.TextureLoader().load('pbr_sky.jpg',t=>{t.mapping=T.EquirectangularReflectionMapping;const g=new T.PMREMGenerator(ren);env=g.fromEquirectangular(t).texture;g.dispose();cache.forEach(m=>{m.envMap=env;m.needsUpdate=true});const u=water.material.uniforms;u.hdr.value=t})}
+function std(src,kind){const key=src.uuid+kind;let m=cache.get(key);if(m)return m;const o=Object.assign({},K[kind]);
+ o.color=kind=='wood'?new T.Color(0xffffff):src.color.clone();if(src.map)o.map=src.map;o.side=src.side;o.envMap=env||null;o.envMapIntensity=.3;
+ m=new T.MeshStandardMaterial(o);cache.set(key,m);return m}
+const wooden=[0x8b6b45,0x5a3a22];
+function apply(root,launchOn){root.traverse(o=>{if(!o.isMesh)return;let inLaunch=false;for(let p=o;p;p=p.parent)if(p.userData.launch){inLaunch=true;break}
+ const p=o.geometry.parameters||{};
+ const f=m=>{if(!m||!m.color||m.transparent||!(m.isMeshPhongMaterial||m.isMeshLambertMaterial))return m;
+  if(wooden.includes(m.color.getHex()))return std(m,'wood');if(!inLaunch||!launchOn)return m;
+  if(m.map)return std(m,'glass');return std(m,p.radiusTop<.2?'metal':'paint')};
+ o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}
+setInterval(()=>{if(typeof G!='object'||!G||$('game').style.display!='block'||!water)return;
+ const u=water.material.uniforms;if(Q<1){u.hk.value=0;return}if(!K)init();
+ // player launch at Medium+, every launch and pier at High+
+ if(me)apply(me,true);if(Q>=2)apply(sc,true);
+ u.hk.value=u.hdr.value?(G.vn==1?.08:G.vn>=2?.6:.25):0},1500);
+window.LKPBR=()=>({mats:cache.size,env:!!env,q:Q});
+})();

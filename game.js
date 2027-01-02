@@ -295,11 +295,19 @@ $('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরাম
  G={x:14,z:0,h:0,r:0,v:0,g:3,s:0,o:[],ap:0,ff:1,cam:0,lt:night,pause:0,t:0,hit:0,pax:0,note:''};show('game');build();ui()};
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 function bump(d){if(G.hit>0)return;G.hit=2;G.boom=1;P.hp-=d*(roof?1.5:1);G.v*=-.3;tone(60,.4,.3)}
-function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
+// launches berth nose-first, straight into the gap at the ghat
+const berthX=p=>W3[p][0]+7+(20+P.cur*.3)*LOOK[P.cur][4];
+function docking(dt){const d=G.dock,x=berthX(dest+1),z=W3[dest+1][1];
+ // first line up in front of the berth, then go straight in
+ const tx=d.in?x:x+45,ex=tx-G.x,ez=z-G.z,l=Math.hypot(ex,ez),want=d.in?-Math.PI/2:Math.atan2(ex,ez),turn=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));
+ G.h+=turn*Math.min(1,dt*2.5);const v=Math.min(d.in?8:14,l);if(d.in||Math.abs(turn)<1){G.x+=ex/(l||1)*v*dt;G.z+=ez/(l||1)*v*dt}G.v=v;G.g=2;G.r=0;G.note='অটো বার্থিং চলছে…';
+ if(!d.in&&l<3)d.in=1;else if(d.in&&l<1.5&&Math.abs(turn)<.05){G.v=0;end(1)}}
+function step(dt){if(!G.berthed){G.berthed=1;G.x=berthX(origin);G.z=W3[origin][1];G.h=G.ch=-Math.PI/2}
+ if(G.dock)return docking(dt);const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  if(G.pax<cap){G.pax=Math.min(cap,G.pax+cap*dt/7);if(people.length<14&&R()<dt*8)people.push({m:person(sc,0,0,0),t:0,a:R()*30-15});G.v=0;G.g=3;G.note='যাত্রী উঠছে '+(G.pax|0)+'/'+cap}
- else{const dx=p[0]+14-G.x,dz=p[1]-G.z,dist=Math.hypot(dx,dz);
-  G.note=dist<120?'সবুজ জায়গায় ঘাটের পাশাপাশি রেখে STOP দিন':'';
-  if(G.ap){autoPilot(dt,dx,dz,dist);ui()}
+ else{const dx=berthX(dest+1)-G.x,dz=p[1]-G.z,dist=Math.hypot(dx,dz);
+  G.note=dist<120?'নাক ঘাটের দিকে সোজা রেখে সবুজ জায়গায় STOP দিন':'';
+  if(G.ap){autoPilot(dt,dx,dz,dist);if(Math.sin(G.h)<-.9&&G.x-W3[origin][0]<90&&Math.abs(G.z-W3[origin][1])<30){G.g=5;G.r=0}ui()}
   else if(grab==null)G.r*=1-dt*.5;
   const t=(P.fuel>0?GV[G.g]:0)*(l.v+P.up)*2;G.v+=(t-G.v)*dt*(G.g==3?.9:.5);
   G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));G.x+=Math.sin(G.h)*G.v*dt;G.z+=Math.cos(G.h)*G.v*dt;
@@ -308,7 +316,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
   for(const q of[14,0,-13]){const a=G.x+fx*q,b=G.z+fz*q;
    for(const w of W3)if(a-w[0]<7&&a-w[0]>-50&&Math.abs(b-w[1])<60){const push=7-(a-w[0]);G.x+=Math.min(push,1);if(Math.abs(G.v)>5)bump(8)}
    for(const o of isles){const d=Math.hypot(a-o[0],b-o[1]);if(d<o[2]+4){G.x+=(a-o[0])/d*.6;G.z+=(b-o[1])/d*.6;if(Math.abs(G.v)>3)bump(10)}}for(const o of traffic){const dx=a-o.m.position.x,dz=b-o.m.position.z,d=Math.hypot(dx,dz);if(d<11){G.x+=dx/d*.6;G.z+=dz/d*.6;if(Math.abs(G.v)>3)bump(10)}}}
-  if(Math.abs(dx)<9&&Math.abs(dz)<20){if(Math.abs(fz)<.85)G.note='লঞ্চ ঘাটের সমান্তরাল করুন';else if(Math.abs(G.v)<2&&G.g==3){P.hp=Math.max(P.hp,1);return end(1)}}
+  if(Math.abs(dx)<10&&Math.abs(dz)<12){if(fx>-.9)G.note='লঞ্চের নাক ঘাটের দিকে সোজা করুন';else if(Math.abs(G.v)<2&&G.g==3){P.hp=Math.max(P.hp,1);return end(1)}}
   if(P.fuel<=0)G.note='তেল শেষ! ⏸ চেপে ঘাটে ফিরুন'}
  if(P.hp<=0){P.hp=15;return end(0)}
  for(const q of people){q.t+=dt;const k=Math.min(1,q.t/1.6);q.m.position.set(1+(G.x-1)*k,2.3+k*.4,q.a+(G.z-q.a)*k)}
@@ -327,7 +335,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  cull();
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
- if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
+ if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(44,16),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),berthX(dest+1),.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){const st=G.vw==4,len=st?3.4:G.vw==5?2.8:2;let y=q.getY(i)-(st?2.4:G.vw==5?1.9:1.3);if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+len);q.setX(i+1,q.getX(i)+(st?1.1:.25)+(st?.3*Math.sin(performance.now()/700):0))}rainL.geometry.setDrawRange(0,Math.floor(q.count*[.35,.55,.8,1][Q]/2)*2);q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
  const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);const cdt=Math.min(.1,t-(G.camT||t));G.camT=t;const ease=k=>1-Math.pow(1-k,cdt*30),far_=1+.09*Math.min(1,Math.abs(G.v)/22);G.zs=(G.zs||1)+(far_-(G.zs||1))*ease(.04);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:ease(.05));cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*G.zs*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm+me.position.y*.25,G.z-Math.cos(G.ch+orb+side)*bk*zm*G.zs*Math.cos(orbV)),cam.position.lengthSq()?ease(.15):1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);if(G.intro){const k=(performance.now()-G.intro)/6000;if(k>=1)G.intro=0;else{const s=k*k*(3-2*k),o=(1-s)*2.4,d=230-170*s;cam.position.set(G.x+Math.sin(G.h+Math.PI+o)*d,130-100*s,G.z+Math.cos(G.h+Math.PI+o)*d);cam.lookAt(G.x,5,G.z-60*(1-s))}}shade();fx2(fx,fz);noukaUpdate();reflect();ren.render(sc,cam)}
 let shT=0,grade='';
@@ -410,7 +418,7 @@ const vp=document.querySelector('meta[name=viewport]');if(vp&&!vp.content.includ
 $('map').onclick=openMap;
 $('c').addEventListener('pointerdown',()=>{if(G)G.intro=0});
 let last=0,et=0,ht=0;function loop(n){requestAnimationFrame(loop);const gap=n-last;if(S.fps==30&&gap<32)return;last=n;const dt=Math.min(.05,gap/1000);autoRes(gap);
-if(!G||G.pause||document.hidden||getComputedStyle($('turn')).display!='none')return;if(!G.intro)for(let i=0;i<G.ff&&G;i++)step(dt);if(!G)return;draw();if(n-ht>200){ht=n;hud()}}
+if(!G||G.pause||document.hidden||getComputedStyle($('turn')).display!='none')return;if(!G.intro)for(let i=0;G&&i<G.ff;i++)step(dt);if(!G)return;draw();if(n-ht>200){ht=n;hud()}}
 requestAnimationFrame(loop);
 // merge each parked/NPC launch into one mesh per material (far fewer draw calls on phones)
 const VC={};

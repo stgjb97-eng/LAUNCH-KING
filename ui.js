@@ -162,3 +162,9 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000
  if(!flag.near&&d<400){flag.near=1;say('সামনে '+D[dest][0]+' ঘাট। গতি কমান।')}
  if(d<180&&kn>4&&t-(flag.fast||0)>6000){flag.fast=t;say('গতি বেশি! ভিড়তে ৪ নটের নিচে নামান।',1)}}
 requestAnimationFrame(tick)})();
+
+;(()=>{ // red popup: tap to berth automatically
+const b=document.createElement('button');b.textContent='⚓ ঘাটে ভেড়ান';b.style.cssText='position:absolute;z-index:16;left:50%;top:150px;transform:translateX(-50%);background:#c4183c;color:#fff;border:3px solid #ff8095;border-radius:30px;padding:10px 22px;font-weight:800;font-size:16px;display:none';
+$('game').append(b);b.onclick=()=>{if(G){G.dock={};G.ap=0}b.style.display='none'};
+setInterval(()=>{const ok=typeof G=='object'&&G&&!G.dock&&!G.pause&&$('game').style.display=='block'&&Math.hypot(berthX(dest+1)-G.x,W3[dest+1][1]-G.z)<170;b.style.display=ok?'block':'none'},300);
+})();

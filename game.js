@@ -461,7 +461,7 @@ document.head.append(css);
 const box=document.createElement('div');box.id='shop';
 box.innerHTML='<div class="bar" style="justify-content:space-between"><button id="sx">← ঘাটে ফিরুন</button><b id="sm"></b><button class="fsb">⛶</button></div><div id="sv"><div id="si"></div></div><div class="bar" id="sp"></div><div id="sc"></div><div class="bar" id="st"></div>';
 $('gar').append(box);const q=i=>box.querySelector('#'+i);
-let sel=0,ren,vs,cam,m,on=0,ang=-1.1,px=null,paintOpen=0;
+let sel=0,ren,vs,cam,m,on=0,ang=-1.1,px=null,paintOpen=0,showZoom=1,showPts=new Map(),showPinch=0;
 const btn=(host,t,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=fn;q(host).append(b);return b};
 function model(){if(m){vs.remove(m);m.traverse(o=>o.geometry&&o.geometry.dispose())}
  const o0=sc;sc=vs;try{m=launch(cols[P.col],sel,P.nm[sel]||L[sel].n)}finally{sc=o0}
@@ -470,10 +470,10 @@ function model(){if(m){vs.remove(m);m.traverse(o=>o.geometry&&o.geometry.dispose
  const g=new T.Group();g.add(m);m=g;m.userData.r=Math.max(z.x,z.z);vs.add(m)}
 function loop(){if(!$('gar').classList.contains('show')){on=0;return}requestAnimationFrame(loop);
  const c=ren.domElement,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!=Math.floor(w*ren.getPixelRatio())||c.height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- if(px==null)ang+=.004;m.rotation.y=ang;const d=m.userData.r*Math.max(1.4,2.1/cam.aspect);cam.position.set(0,d*.18,d);cam.lookAt(0,d*.035,0);const v=q('sv').getBoundingClientRect();cam.setViewOffset(w,h,0,h/2-(v.top+v.height*.4),w,h);window.showroomTick&&showroomTick(vs);ren.render(vs,cam)}
+ m.rotation.y=ang;const d=m.userData.r*Math.max(1.4,2.1/cam.aspect)/showZoom;cam.position.set(0,d*.18,d);cam.lookAt(0,d*.035,0);const v=q('sv').getBoundingClientRect();cam.setViewOffset(w,h,0,h/2-(v.top+v.height*.4),w,h);window.showroomTick&&showroomTick(vs);ren.render(vs,cam)}
 function init(){ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));q('sv').prepend(ren.domElement);
  vs=new T.Scene();cam=new T.PerspectiveCamera(38,2,1,600);const s=new T.DirectionalLight(0xfff2d8,.9);s.position.set(30,50,40);vs.add(new T.HemisphereLight(0xdfefff,0x35403a,.85),s);
- window.showroom&&showroom(vs,cam);const c=q('sv');c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px!=null){ang+=(e.clientX-px)*.01;px=e.clientX}};c.onpointerup=c.onpointercancel=()=>px=null}
+ window.showroom&&showroom(vs,cam);const c=q('sv');c.style.touchAction='none';c.onpointerdown=e=>{showPts.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);px=e.clientX;if(showPts.size===2){const a=[...showPts.values()];showPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};c.onpointermove=e=>{const old=showPts.get(e.pointerId);if(!old)return;showPts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(showPts.size===1){ang+=(e.clientX-old.x)*.01;px=e.clientX}else if(showPts.size===2){const a=[...showPts.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(showPinch>0)showZoom=cl(showZoom*dist/showPinch,.65,2.8);showPinch=dist}};const end=e=>{showPts.delete(e.pointerId);px=null;showPinch=0};c.onpointerup=c.onpointercancel=end;c.addEventListener('wheel',e=>{e.preventDefault();showZoom=cl(showZoom*(e.deltaY<0?1.12:1/1.12),.65,2.8)},{passive:false})}
 function draw(remodel){const l=L[sel],own=P.own.includes(sel);q('sm').textContent=tk(P.cash);
  q('si').innerHTML='<b></b>'+[['গতি',l.v.toFixed(1)+' নট',l.v/Math.max(...L.map(x=>x.v))],['যাত্রী ধারণ',l.c+' জন',l.c/Math.max(...L.map(x=>x.c))],['ডেক',l.d+'টি',l.d/4]].map(r=>`<div>${r[0]}: ${r[1]}</div><i style="width:${Math.round(r[2]*100)}%"></i>`).join('');
  q('si').firstChild.textContent=P.nm[sel]||l.n;

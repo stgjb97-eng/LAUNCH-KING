@@ -158,3 +158,11 @@ const css=document.createElement('style');css.textContent='#shop #sc button.vip{
 const list=$('sc');
 new MutationObserver(()=>{[...list.children].forEach((b,i)=>{if(SPEC[i].premium){b.classList.add('vip');b.append(' 👑 প্রিমিয়াম')}})}).observe(list,{childList:true});
 })();
+
+/* ===== আপলোড করা ২১টি বাস্তব লঞ্চের ছবি: বাছাই স্ক্রিন প্রিভিউ ===== */
+(()=>{
+ const photos=Array.from({length:21},(_,i)=>{const im=new Image();im.decoding='async';im.src=`launch-photo-${String(i+1).padStart(2,'0')}.jpg`;return im});
+ const originalMenu=menu;
+ menu=function(){originalMenu();const im=photos[P.cur];if(!im||!im.complete||!im.naturalWidth)return;const c=$('pv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const scale=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);const fade=x.createLinearGradient(0,0,0,58);fade.addColorStop(0,'rgba(0,0,0,.68)');fade.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fade;x.fillRect(0,0,c.width,58);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='left';x.fillText(P.nm[P.cur]||L[P.cur].n,12,27);x.font='12px sans-serif';x.fillText('বাস্তব লঞ্চের রেফারেন্স ছবি',12,46)};
+ photos.forEach((im,i)=>im.onload=()=>{if(P.cur===i&&$('port').classList.contains('show'))menu()});
+})();

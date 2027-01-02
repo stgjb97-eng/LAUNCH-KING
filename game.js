@@ -54,12 +54,13 @@ TH.onpointermove=move;
 TH.onpointerup=TH.onpointercancel=TH.onlostpointercapture=e=>{if(!drag||e.pointerId!=drag.id)return;drag=null;TH.classList.remove('drag');lever()};
 TH.oncontextmenu=TH.ondragstart=()=>false;
 (function loop(){lever();requestAnimationFrame(loop)})();
+const CAMS=['পেছন থেকে','সামনে','সাইড ভিউ','উপর থেকে','সারেং ঘর','লঞ্চের মাথা','পেছনের দৃশ্য'];
 function ui(){$('ap').className=G.ap?'on':'';$('ff').className=G.ff>1?'on':'';$('lt').className=G.lt?'on':''}
 let grab=null;const W=$('wh'),ang=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
 W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCapture(e.pointerId);grab=ang(e);G.ap=0;ui()};
 W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.42*(S.steerSensitivity||1),-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
 $('horn').onclick=()=>{horn();G.o.forEach(o=>{if(o.t&&o.z-G.s<1.5)o.x+=o.x>G.x?.35:-.35})};
-$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%5;G.ch=G.h;ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
+$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%7;G.ch=G.h;G.note=CAMS[G.cam];const c=G.cam;setTimeout(()=>{if(G&&G.cam==c&&G.note==CAMS[c])G.note=''},1500);ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
 $('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
 function startTrip(){if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
 const len=8+rlen(dest)/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
@@ -168,9 +169,9 @@ float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,
 vec2 wk(vec2 p){vec2 r=p-boat.xy;float b=17.-dot(r,boat.zw),q=dot(r,vec2(boat.w,-boat.z));if(b<0.)return vec2(0.);
  float a=abs(q)-(4.+b*.36),w=exp(-a*a/9.)*exp(-b/80.)*spd,s=max(b-30.,0.),c=b>30.?exp(-q*q/(18.+s*1.5))*exp(-s/65.)*spd:0.;
  return vec2(w*1.3*sin(b*.55-t*7.)+c*.35*sin(b*.9-t*9.),c+w*.7);}`;
-const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},sl:{value:0},rn:{value:0},sky:{value:new T.Color()},top:{value:new T.Color()},mud:{value:new T.Color(0x6b5830)},sdir:{value:new T.Vector3(-.5,.65,.57)},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
+const water_mat=()=>new T.ShaderMaterial({uniforms:{t:{value:0},amp:{value:.7},spd:{value:0},boat:{value:new T.Vector4()},night:{value:0},sl:{value:0},spa:{value:0},spk:{value:0},rn:{value:0},sky:{value:new T.Color()},top:{value:new T.Color()},mud:{value:new T.Color(0x6b5830)},sdir:{value:new T.Vector3(-.5,.65,.57)},trail:{value:Array.from({length:20},()=>new T.Vector2())},refl:{value:null},rk:{value:0},res:{value:new T.Vector2(1,1)},sun:{value:new T.Color()},fn:{value:200},ff:{value:750}},
 vertexShader:WAVE+`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=wave(p.xz)+wk(p.xz).x;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-fragmentShader:WAVE+`uniform float night,sl,rn,fn,ff;uniform vec3 sky,sun,top,mud,sdir;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
+fragmentShader:WAVE+`uniform float night,sl,rn,fn,ff,spa,spk;uniform vec3 sky,sun,top,mud,sdir;uniform vec2 trail[20],res;uniform sampler2D refl;uniform float rk;varying vec3 w;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 float H(vec2 p,float d){float k=exp(-d/220.);return wave(p)+wk(p).x+k*(.38*ns(p*.35+vec2(t*.6,t*.35))+.16*ns(p*.9-vec2(t*.9,-t*.5)));}
@@ -189,6 +190,7 @@ void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),h=H(p,d);vec3 n=norma
  float tf=0.;if(dot(bp,bp)<160000.)for(int i=0;i<19;i++){vec2 a=trail[i],e=trail[i+1]-a,pa=p-a;float h2=clamp(dot(pa,e)/max(dot(e,e),.01),0.,1.),dd2=length(pa-e*h2),age=(float(i)+h2)/19.,side=dd2-(5.+age*15.);
   tf=max(tf,max(exp(-side*side/(2.5+age*9.)),exp(-dd2*dd2/22.)*(1.-age))*(1.-age));}
  c=mix(c,mix(vec3(.83,.84,.79),vec3(.32,.38,.46),night),clamp(tf*spd*smoothstep(.34,.76,ns(p*.9+t*.7)*.55+ns(p*2.7-t)*.45)*1.2,0.,.78));
+ vec2 sd=w.xz-boat.xy;float sr=max(length(sd),1.),sb=pow(abs(dot(sd/sr,vec2(sin(spa),cos(spa)))),80.);c+=vec3(.55,.52,.4)*sb*exp(-sr/75.)*smoothstep(8.,25.,sr)*spk*(.6+.8*ns(w.xz*.8+t*2.));
  gl_FragColor=vec4(mix(c,sky,smoothstep(fn,ff,d)),1.);}`});
 let hemi,sunL,lamp,rainL,stars;
 const waveH=(x,z,t,a)=>a*(.5*Math.sin(x*.11+z*.05+t*1.4)+.35*Math.sin(-x*.04+z*.15+t*1.9)+.18*Math.sin(x*.27+z*.21+t*2.7));
@@ -309,12 +311,17 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  if(P.hp<=0){P.hp=15;return end(0)}
  for(const q of people){q.t+=dt;const k=Math.min(1,q.t/1.6);q.m.position.set(1+(G.x-1)*k,2.3+k*.4,q.a+(G.z-q.a)*k)}
  people=people.filter(q=>q.t<1.6||(sc.remove(q.m),0))}
+function spin(t){if(!me.spin||me.spin[0].l.parent!==sc){me.spin=[0,1].map(i=>{const l=new T.SpotLight(i?0x9fd4ff:0xfff0c0,0,190,.22,.6,1.2),cone=new T.ConeGeometry(9,90,20,1,true);cone.translate(0,-45,0);cone.rotateX(-Math.PI/2);
+  const b=new T.Mesh(cone,new T.MeshBasicMaterial({color:l.color,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));sc.add(l,l.target,b);return{l,b}})}
+ const on=G.lk||0,U=water.material.uniforms,a=t*1.1,y=me.position.y+13;U.spa.value=a;U.spk.value=on;
+ me.spin.forEach((s,i)=>{const r=a+i*Math.PI,x=G.x+Math.sin(G.h)*(i?-7:7),z=G.z+Math.cos(G.h)*(i?-7:7);s.l.position.set(x,y,z);s.l.target.position.set(x+Math.sin(r)*70,0,z+Math.cos(r)*70);s.l.intensity=2.6*on;s.b.position.set(x,y,z);s.b.lookAt(s.l.target.position);s.b.visible=on>.02;s.b.material.opacity=.1*on})}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[72,36,0,8],[-58,25,0,8],[68,30,Math.PI/2,8],[8,130,0,50],[-6,17,0,8]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
+ const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[70,28,0,14],[-62,20,0,0],[72,15,Math.PI/2,0],[12,135,0,45],[-6,17,0,40],[-19,12,0,90],[-25,15,Math.PI,70]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
  stars.position.set(G.x,0,G.z);const la=G.h+(G.lyaw||0),lx=Math.sin(la),lz=Math.cos(la);lamp.position.set(G.x+lx*7,10,G.z+lz*7);lamp.target.position.set(G.x+lx*150,1,G.z+lz*150);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=3.4*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(19,92,28,1,true),new T.MeshBasicMaterial({color:0xffefb0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.rotation.y=G.lyaw||0;me.beam.visible=G.lk>.02;me.beam.material.opacity=.16*G.lk;
+ spin(t);
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  for(const p of npcShips)p.visible=Math.hypot(p.userData.at[0]-G.x,p.userData.at[1]-G.z)<700;
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);

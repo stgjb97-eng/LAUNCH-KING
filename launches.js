@@ -30,6 +30,14 @@ const SPEC=[
  base({hull:0x1457b8,win:'open',line:'#1457b8',roof:0xd0d4d6}), // ২০ সুন্দরবন ১০
  base({hull:NAVY,low:GOLD,win:'lux',line:'#d4a32a',ink:'#14315c',premium:1,roof:0xc8a878,waves:[WHITE],band:GOLD}) // ২১ এম খান ৭
 ];
+// ২১টি রেফারেন্স ছবির আলাদা hull proportion: একই বেস নৌকা কপি নয়।
+const PROFILE=[
+ [1.00,1.00],[1.04,1.03],[1.02,1.05],[1.06,1.02],[1.03,1.06],
+ [1.00,1.02],[1.05,1.00],[1.02,1.04],[1.06,1.05],[1.03,1.02],
+ [1.01,1.06],[1.05,1.03],[1.04,1.00],[1.07,1.04],[1.02,1.01],
+ [1.06,1.06],[1.03,1.05],[1.08,1.01],[1.04,1.03],[1.00,1.04],[1.02,1.08]
+];
+SPEC.forEach((s,i)=>{s.lenScale=PROFILE[i][0];s.widthScale=PROFILE[i][1];s.nose=1.08+(i%4)*.045;s.bow=.69+(i%3)*.015});
 SPEC.forEach((s,i)=>L[i].d=s.cat?1:s.decks); // তালিকায় ডেক সংখ্যা মডেলের সাথে মিলবে
 for(let i=LOOK.length;i<L.length;i++)LOOK.push([NAVY,GOLD,'#14315c',0,1]);
 
@@ -110,11 +118,13 @@ function arches(g,x,top,a){
   const pts=[];for(let k=0;k<=8;k++){const t=k/8;pts.push([e*(x+.24+j*.05),2.8+(peak-2.8)*Math.sin(Math.PI*(.06+t*.88)),a*(s+(f-s)*t)])}
   tube(g,pts,.11,c,18)})}
 // খোল: নীলচে-সবুজ খোল, লাল-সাদা-নীল তিন দাগ
-function hullBody(g,a,b,col,premium){
+function hullBody(g,a,b,col,s){
  const o=hullShape(a,b).getPoints(8);if(o[0].distanceTo(o[o.length-1])<.01)o.pop();
  const at=y=>{const t=(2.6-y)/2.2;return[y,1-.2*t,1-.05*t]},grow=(y,k)=>{const l=at(y);return[y,l[1]*k,l[2]*1.003]};
  loft(g,o,col,[at(2.6),at(1.4),at(.4)],true);
- for(const[y0,y1,c]of[[2.12,2.34,premium?0xd4a32a:REF.red],[1.82,1.98,REF.deck],[1.42,1.62,REF.blue]])loft(g,o,c,[grow(y1,1.018),grow(y0,1.018)]);
+ // প্রতিটি জাহাজের নিজস্ব নিচের রং ও সাইড-ব্যান্ড; ছবির লিভারি অনুযায়ী।
+ const lower=s.low||0x8f2226,mid=s.band2||REF.deck,upper=s.band||REF.blue;
+ for(const[y0,y1,c]of[[2.12,2.34,s.premium?0xd4a32a:lower],[1.82,1.98,mid],[1.42,1.62,upper]])loft(g,o,c,[grow(y1,1.018),grow(y0,1.018)]);
  add(g,slabGeo(hullShape(a,b)),REF.deck,0,2.9,0).scale.set(1.025,.3,1.008);
  return o}
 // সামনের খোলা ডেকের রেলিং
@@ -129,16 +139,16 @@ function catamaran(g,s,col,len,wd,name){const a=len/2,b=wd/2,o=hullShape(a,wd*.1
   loft(h,o,REF.red,[[2.15,1.01,1.002],[1.92,.98,1]]);loft(h,o,REF.deck,[[1.7,.96,.996],[1.52,.94,.994]])}
  box(g,wd,.5,len*.88,REF.deck,0,2.65,-1.5);for(const e of[-1,1])box(g,.15,.3,len*.88,REF.band,e*(b+.05),2.65,-1.5);
  const z0=-a+2,z1=a*.52,top=6.1;
- deckLevel(g,b*.98,2.9,top-2.9,z0,z1,b*1.1,REF.band);
+ deckLevel(g,b*.98,2.9,top-2.9,z0,z1,b*(s.nose||1.1),s.band||REF.band);
  arches(g,b*.98,top,a);
- roofWorks(g,b*.94,top,z0,z1,b*1.1,name,false);
+ roofWorks(g,b*.94,top,z0,z1,b*(s.nose||1.1),name,false,s.roof||REF.roof);
  for(const e of[-1,1]){sign(g,name,len*.3,e*(b+.16),2.65,-len*.16,e*1.5708,'#f4f4f0',REF.ink);box(g,.09,.09,a-z1,REF.rail,e*b*.95,3.85,(z1+a-1)/2);for(let z=z1;z<a-1;z+=2)box(g,.08,.9,.08,REF.post,e*b*.95,3.35,z)}
  sign(g,'লঞ্চ কিং',wd*.7,0,3.9,z0+.2,Math.PI,'#f4f4f0','#a3262c');
  return top}
 
-function classic(g,s,col,len,wd,name){const a=len/2,b=wd/2,H=2.4,top=2.9+s.decks*H,zf=a*.72;
- const o=hullBody(g,a,b,col,s.premium);
- const nose=b*1.15;
+function classic(g,s,col,len,wd,name){const a=len/2,b=wd/2,H=2.4,top=2.9+s.decks*H,zf=a*(s.bow||.72);
+ const o=hullBody(g,a,b,col,s);
+ const nose=b*(s.nose||1.15);
  for(let k=0;k<s.decks;k++)deckLevel(g,b*(1-k*.025),2.9+k*H,H,-a+.7+k*.75,zf-k*1.25,nose,s.band|| (s.premium?0xd4a32a:REF.band));
  const rw=b*(1-(s.decks-1)*.025),rz0=-a+.7+(s.decks-1)*.75,rz1=zf-(s.decks-1)*1.25;
  arches(g,b,top,a);
@@ -156,12 +166,13 @@ function classic(g,s,col,len,wd,name){const a=len/2,b=wd/2,H=2.4,top=2.9+s.decks
 function onWater(g){setTimeout(()=>{const w=g.parent;if(!w)return;const k=1.12;w.scale.setScalar(k);w.position.multiplyScalar(k);
  mergeStatic(g);if(w.parent&&window.showroomWater){w.updateMatrixWorld(true);window.showroomWater(w.parent,g.localToWorld(new T.Vector3(0,.65,0)).y)}},0)}
 
-launch=function(col,i,name){const s=SPEC[i]||SPEC[6],len=44+i*.8,wd=8+i*.12,g=new T.Group();g.userData.launch=1;
+launch=function(col,i,name){const s=SPEC[i]||SPEC[6],len=(44+i*.8)*(s.lenScale||1),wd=(8+i*.12)*(s.widthScale||1),g=new T.Group();g.userData.launch=1;
  const hull=col==null||col===cols[0]?(s.hull||REF.hull):col;
  const top=(s.cat?catamaran:classic)(g,s,hull,len,wd,name);
  boatDetail(g,wd/2,len/2,top);g.scale.setScalar(.88+i*.022);sc.add(g);if($('gar').classList.contains('show'))onWater(g);return g};
 
 /* ===== প্রিমিয়াম কার্ড ===== */
+// নোট: মডেলগুলো procedural 3D reconstruction; একক ছবির photogrammetry scan নয়।
 const css=document.createElement('style');css.textContent='#shop #sc button.vip{border:2px solid #ffd35a;background:#4a3408}';document.head.append(css);
 const list=$('sc');
 new MutationObserver(()=>{[...list.children].forEach((b,i)=>{if(SPEC[i].premium){b.classList.add('vip');b.append(' 👑 প্রিমিয়াম')}})}).observe(list,{childList:true});

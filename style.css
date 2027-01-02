@@ -30,3 +30,7 @@ h1{color:#ffcc45;font:800 38px Georgia,serif}progress{width:100%;accent-color:#f
 .noanim *{animation:none!important;transition:none!important}
 #turn{display:none;position:fixed;inset:0;z-index:99;background:#05123a;flex-direction:column;gap:16px;align-items:center;justify-content:center}
 @media(orientation:portrait) and (pointer:coarse){body:not(.portrait) #turn{display:flex}#load~#turn{}}
+
+/* বাটন চাপলে স্ক্রিনে ঝিরঝির দাগ আসা বন্ধ (Android GPU): খেলার সময় বাটনে কোনো filter/scale/outline নয় */
+#game button,#game button:hover,#game button:active,#game button:focus{filter:none!important;outline:none!important;transition:none!important}
+#game #tools button:active,#game #horn:active,#game #gp:active,#game #ah:active{transform:none!important}

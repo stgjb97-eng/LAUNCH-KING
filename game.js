@@ -475,16 +475,16 @@ function init(){ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixe
  vs=new T.Scene();cam=new T.PerspectiveCamera(38,2,1,600);const s=new T.DirectionalLight(0xfff2d8,.9);s.position.set(30,50,40);vs.add(new T.HemisphereLight(0xdfefff,0x35403a,.85),s);
  const c=ren.domElement;c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px!=null){ang+=(e.clientX-px)*.01;px=e.clientX}};c.onpointerup=c.onpointercancel=()=>px=null}
 function draw(remodel){const l=L[sel],own=P.own.includes(sel);q('sm').textContent=tk(P.cash);
- q('si').innerHTML='<b></b>'+[['গতি',l.v.toFixed(1)+' নট',l.v/L[19].v],['যাত্রী ধারণ',l.c+' জন',l.c/L[19].c],['ডেক',l.d+'টি',l.d/4]].map(r=>`<div>${r[0]}: ${r[1]}</div><i style="width:${Math.round(r[2]*100)}%"></i>`).join('');
+ q('si').innerHTML='<b></b>'+[['গতি',l.v.toFixed(1)+' নট',l.v/Math.max(...L.map(x=>x.v))],['যাত্রী ধারণ',l.c+' জন',l.c/Math.max(...L.map(x=>x.c))],['ডেক',l.d+'টি',l.d/4]].map(r=>`<div>${r[0]}: ${r[1]}</div><i style="width:${Math.round(r[2]*100)}%"></i>`).join('');
  q('si').firstChild.textContent=P.nm[sel]||l.n;
  q('sc').innerHTML='';L.forEach((x,i)=>btn('sc','',()=>{sel=i;draw(1)},i==sel?'on':'').innerText=x.n+'\n'+(i==P.cur?'✔ চালু':P.own.includes(i)?'কেনা আছে':tk(x.p)));
  q('sp').innerHTML='';if(paintOpen)cols.forEach((c,j)=>{const b=btn('sp','',()=>{P.col=j;if(window.LKX){LKX.body=j?c:null;try{localStorage.lkx2=JSON.stringify(LKX)}catch(e){}}save();draw(1)});b.setAttribute('aria-label','রং '+(j+1));b.style.cssText=`width:32px;height:32px;padding:0;border-radius:50%;background:${c};border:3px solid ${j==P.col?'#f2bd3d':'#fff'}`});
- q('st').innerHTML='';btn('st','‹',()=>{sel=(sel+19)%20;draw(1)});btn('st','রং',()=>{paintOpen^=1;draw()},paintOpen?'on':'');
+ q('st').innerHTML='';btn('st','‹',()=>{sel=(sel+L.length-1)%L.length;draw(1)});btn('st','রং',()=>{paintOpen^=1;draw()},paintOpen?'on':'');
  btn('st','নাম',async()=>{const n=await ask('লঞ্চের নাম',1);if(n){P.nm[sel]=n.slice(0,24);save();draw(1)}});
  btn('st','হর্ন',()=>{P.horn=(P.horn+1)%3;horn();save()});
  btn('st','ইঞ্জিন '+P.up+'/6',async()=>{const c=40000*(P.up+1);if(P.up<6&&await ask('আপগ্রেড '+tk(c))&&pay(c)){P.up++;save();draw()}});
  btn('st',own?(sel==P.cur?'✔ বাছাই করা':'বাছাই করুন'):'কিনুন '+tk(l.p),async()=>{if(!own){if(P.cash<l.p)return say('টাকা যথেষ্ট নেই');if(!await ask(l.n+' কিনবেন?'))return;P.cash-=l.p;P.own.push(sel)}P.cur=sel;save();draw()},'go');
- btn('st','›',()=>{sel=(sel+1)%20;draw(1)});
+ btn('st','›',()=>{sel=(sel+1)%L.length;draw(1)});
  if(remodel)model();q('sc').children[sel].scrollIntoView({inline:'center',block:'nearest'})}
 q('sx').onclick=()=>$('back').click();
 $('bg').onclick=()=>{show('gar');if(!ren)init();sel=P.cur;draw(1);if(!on){on=1;loop()}};

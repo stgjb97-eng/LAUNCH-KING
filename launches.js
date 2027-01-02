@@ -67,11 +67,19 @@ function deckLevel(g,w,y,H,z0,z1,nose,trim){
  const pane=new T.PlaneGeometry(.9,1.25);
  const win=(x,z,ry)=>{add(g,pane,GLASS,x,y+1.15,z).rotation.y=ry};
  const len=cz1-nose-z0-1.4,n=Math.max(1,len/1.7|0),step=len/n;
- for(const e of[-1,1]){for(let k=0;k<n;k++){const z=z0+1+step*(k+.5);win(e*(cw+.02),z,e*1.5708);box(g,.14,.1,1.1,REF.deck,e*(cw+.07),y+.47,z)}
-  // রেলিং
+ for(const e of[-1,1]){for(let k=0;k<n;k++){const z=z0+1+step*(k+.5),x=e*(cw+.045);win(x,z,e*1.5708);
+   // প্রতিটি জানালার গাঢ় অ্যালুমিনিয়াম ফ্রেম ও মাঝের সরু মুলিয়ন
+   box(g,.09,1.43,1.08,REF.rail,e*(cw+.075),y+1.15,z);
+   box(g,.12,1.23,.055,REF.post,e*(cw+.13),y+1.15,z);
+   box(g,.12,.055,1.02,REF.post,e*(cw+.13),y+1.15,z);
+   box(g,.14,.1,1.1,REF.deck,e*(cw+.07),y+.47,z)}
+  // ডেকের দুই স্তরের নিরাপত্তা রেলিং
   box(g,.09,.09,z1-nose-z0,REF.rail,e*w,y+.9,(z0+z1-nose)/2);
-  for(let z=z0;z<z1-nose;z+=1.9)box(g,.08,.9,.08,REF.post,e*w,y+.45,z);
-  box(g,.1,.16,z1-nose-z0,trim,e*(w+.14),y+H-.12,(z0+z1-nose)/2)}
+  box(g,.07,.07,z1-nose-z0,REF.post,e*w,y+.48,(z0+z1-nose)/2);
+  for(let z=z0;z<z1-nose;z+=1.35)box(g,.075,.9,.075,REF.post,e*w,y+.45,z);
+  box(g,.1,.16,z1-nose-z0,trim,e*(w+.14),y+H-.12,(z0+z1-nose)/2);
+  // লাইফবয়া: প্রতি ডেকে দুই পাশে দৃশ্যমান নিরাপত্তা সরঞ্জাম
+  for(const z of[z0+3,z1-nose-2]){const ring=new T.Mesh(new T.TorusGeometry(.34,.085,8,18),new T.MeshStandardMaterial({color:0xd52d28,roughness:.72}));ring.position.set(e*(w+.18),y+1.55,z);ring.rotation.y=e*Math.PI/2;g.add(ring)}}
  // সামনের গোল বারান্দা
  const rail=[];for(let k=0;k<=12;k++){const[x,z]=nosePt(w,z1,nose,k/6);rail.push([x,y+.9,z]);if(k%2==0)box(g,.08,.9,.08,REF.post,x,y+.45,z)}
  tube(g,rail,.06,REF.rail,24);tube(g,rail.map(p=>[p[0]*1.02,y+H-.12,p[2]+.08]),.08,trim,24);
@@ -80,9 +88,9 @@ function deckLevel(g,w,y,H,z0,z1,nose,trim){
  for(let k=0;k<4;k++)win((k-1.5)*cw*.44,z0+.27,Math.PI)}
 
 // ছাদ: রেলিং, ব্রিজ, কাচ, ক্যানোপি, ভেন্টিলেটর, মাস্তুল
-function roofWorks(g,w,top,z0,z1,nose,name,premium){
+function roofWorks(g,w,top,z0,z1,nose,name,premium,roofColor=REF.roof){
  const accent=premium?0xd4a32a:REF.red;
- box(g,w*1.9,.25,z1-nose-z0,REF.roof,0,top+.1,(z0+z1-nose)/2);
+ box(g,w*1.9,.25,z1-nose-z0,roofColor,0,top+.1,(z0+z1-nose)/2);
  for(const e of[-1,1]){box(g,.09,.09,z1-nose-z0,REF.rail,e*w,top+1,(z0+z1-nose)/2);for(let z=z0;z<z1-nose;z+=2.4)box(g,.08,1,.08,REF.post,e*w,top+.5,z)}
  box(g,w*2,.09,.09,REF.rail,0,top+1,z0);
  const bl=Math.min(9,(z1-z0)*.24),bz=z1-nose-bl/2-.3,bw=w*.82;
@@ -131,10 +139,10 @@ function catamaran(g,s,col,len,wd,name){const a=len/2,b=wd/2,o=hullShape(a,wd*.1
 function classic(g,s,col,len,wd,name){const a=len/2,b=wd/2,H=2.4,top=2.9+s.decks*H,zf=a*.72;
  const o=hullBody(g,a,b,col,s.premium);
  const nose=b*1.15;
- for(let k=0;k<s.decks;k++)deckLevel(g,b*(1-k*.025),2.9+k*H,H,-a+.7+k*.75,zf-k*1.25,nose,s.premium?0xd4a32a:REF.band);
+ for(let k=0;k<s.decks;k++)deckLevel(g,b*(1-k*.025),2.9+k*H,H,-a+.7+k*.75,zf-k*1.25,nose,s.band|| (s.premium?0xd4a32a:REF.band));
  const rw=b*(1-(s.decks-1)*.025),rz0=-a+.7+(s.decks-1)*.75,rz1=zf-(s.decks-1)*1.25;
  arches(g,b,top,a);
- const vz=roofWorks(g,rw,top,rz0,rz1,nose,name,s.premium);
+ const vz=roofWorks(g,rw,top,rz0,rz1,nose,name,s.premium,s.roof||REF.roof);
  bowRail(g,o,zf);
  // পেছনের ট্রান্সম
  box(g,wd*.8,1.9,.6,REF.deck,0,2.2,-a-.05);
@@ -149,7 +157,7 @@ function onWater(g){setTimeout(()=>{const w=g.parent;if(!w)return;const k=1.12;w
  mergeStatic(g);if(w.parent&&window.showroomWater){w.updateMatrixWorld(true);window.showroomWater(w.parent,g.localToWorld(new T.Vector3(0,.65,0)).y)}},0)}
 
 launch=function(col,i,name){const s=SPEC[i]||SPEC[6],len=44+i*.8,wd=8+i*.12,g=new T.Group();g.userData.launch=1;
- const hull=col==null||col===cols[0]?REF.hull:col;
+ const hull=col==null||col===cols[0]?(s.hull||REF.hull):col;
  const top=(s.cat?catamaran:classic)(g,s,hull,len,wd,name);
  boatDetail(g,wd/2,len/2,top);g.scale.setScalar(.88+i*.022);sc.add(g);if($('gar').classList.contains('show'))onWater(g);return g};
 
@@ -157,12 +165,4 @@ launch=function(col,i,name){const s=SPEC[i]||SPEC[6],len=44+i*.8,wd=8+i*.12,g=ne
 const css=document.createElement('style');css.textContent='#shop #sc button.vip{border:2px solid #ffd35a;background:#4a3408}';document.head.append(css);
 const list=$('sc');
 new MutationObserver(()=>{[...list.children].forEach((b,i)=>{if(SPEC[i].premium){b.classList.add('vip');b.append(' 👑 প্রিমিয়াম')}})}).observe(list,{childList:true});
-})();
-
-/* ===== আপলোড করা ২১টি বাস্তব লঞ্চের ছবি: বাছাই স্ক্রিন প্রিভিউ ===== */
-(()=>{
- const photos=Array.from({length:21},(_,i)=>{const im=new Image();im.decoding='async';im.src=`launch-photo-${String(i+1).padStart(2,'0')}.jpg`;return im});
- const originalMenu=menu;
- menu=function(){originalMenu();const im=photos[P.cur];if(!im||!im.complete||!im.naturalWidth)return;const c=$('pv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const scale=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);const fade=x.createLinearGradient(0,0,0,58);fade.addColorStop(0,'rgba(0,0,0,.68)');fade.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fade;x.fillRect(0,0,c.width,58);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='left';x.fillText(P.nm[P.cur]||L[P.cur].n,12,27);x.font='12px sans-serif';x.fillText('বাস্তব লঞ্চের রেফারেন্স ছবি',12,46)};
- photos.forEach((im,i)=>im.onload=()=>{if(P.cur===i&&$('port').classList.contains('show'))menu()});
 })();

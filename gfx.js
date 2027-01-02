@@ -80,7 +80,8 @@ skyApply=function(sky,top){
 };
 // লঞ্চের পেছনে চওড়া সাদা ফেনার রেখা
 const FN=20;let foam;
-const foamTex=tex(64,64,q=>{for(let i=0;i<260;i++){const x=R()*64,a=1-Math.abs(x-32)/32;q.fillStyle='rgba(255,255,255,'+a*.8+')';q.beginPath();q.arc(x,R()*64,1+R()*3,0,7);q.fill()}});
+const foamTex=tex(128,256,q=>{for(let i=0;i<2200;i++){const x=R()*128,y=R()*256,e=Math.abs(x-64)/64,edge=e>.55&&e<.92;if(!edge&&R()<.55)continue;
+  q.fillStyle='rgba(255,255,255,'+(edge?.35+R()*.5:.08+R()*.3)*(e>.92?.3:1)+')';q.beginPath();q.ellipse(x,y,.5+R()*(edge?2.6:1.6),1+R()*(edge?7:3),0,0,7);q.fill()}});
 foamTex.wrapT=T.RepeatWrapping;
 function wakeFoam(){
   if(!foam||foam.parent!==sc){
@@ -101,7 +102,7 @@ function wakeFoam(){
       p.setXYZ(i*2+s,x,waveH(x,z,u.t.value,u.amp.value)+.25,z);
     }
   }
-  p.needsUpdate=true;
+  p.needsUpdate=true;foamTex.offset.y=-u.t.value*.35;
   foam.material.opacity=Math.min(.85,Math.abs(G.v)/12);
   foam.material.color.set(G.vn==1?0x55677a:0xe8ece8);
 }
@@ -175,13 +176,14 @@ function make(){
     for(const off of[-50,50]){p=on(s,off);pier.push([p[0],48,p[1],3,32,3,y])}
   }
   const box1=new T.BoxGeometry(1,1,1);
-  many(box1,[0x5f6f48],ground);
+  many(new T.CylinderGeometry(.62,.76,1,13),[0x5f6f48,0x566b42,0x687548],ground);
   many(box1,[0xd9d2c3,0xb86f58,0x8fa6ad,0xe6e2d8,0xc4a062,0x9c8f86],house,tex(64,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,64,128);for(let y=8;y<120;y+=16){q.fillStyle='#bbb';q.fillRect(0,y+9,64,2);q.fillStyle='#35505e';for(let x=6;x<60;x+=14)q.fillRect(x,y,8,8)}}));
   many(box1,[0x7d8286,0x9a4b38,0x4d6672],roof);
   many(new T.CylinderGeometry(.5,.6,1,6),[0x5b4330],trunk);
   many(new T.SphereGeometry(1,9,7),[0x3f6a35,0x4f7b3a,0x35592f],leaf);
   many(box1,[0xa7abad],deck);many(box1,[0x8f9294],pier);
-  many(new T.SphereGeometry(1,16,8,0,6.29,0,1.57),[0x52704a,0x5f7d52,0x486644],hill);
+  const mg=new T.ConeGeometry(1.15,1.5,28,8);mg.translate(0,.75,0);{const q=mg.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),a=Math.atan2(z,x),k=1+.2*Math.sin(a*3+y*5)+.11*Math.sin(a*7-y*11)+.06*Math.sin(a*13+y*23);q.setXYZ(i,x*k,y*(1+.12*Math.sin(a*5)),z*k)}mg.computeVertexNormals()}
+  many(mg,[0x52704a,0x5f7d52,0x486644],hill);
   ships=[.1,.3,.52,.75].map((f,i)=>{
     const k=(i*3+1)%L.length,m=launch(null,k,L[k].n);m.scale.multiplyScalar(.75);bake(m);sc.add(m);
     const hit=[0,0,8];isles.push(hit);
@@ -201,8 +203,9 @@ fx2=function(fx,fz){
     const p=on(o.s,o.dir*38);o.hit[0]=p[0];o.hit[1]=p[1];
     o.m.position.set(p[0],0,p[1]);o.m.rotation.y=p[2]+(o.dir<0?Math.PI:0);
   }
-  // ৪x-এ ঢাকা–চাঁদপুর প্রায় ৪.৫ মিনিট (ঘাটের কাছের ধীর অংশসহ)
-  G.vkm=(origin+dest==0||origin==1&&dest==-1)?Math.max(.05,(len-500)/(18*1030)):0;
+  // ফুল স্পিডে ঢাকা–চাঁদপুর: 1× = ৮ মিনিট, 2× = ৪ মিনিট, 4× = ২ মিনিট (শেষের ৫০০ একক ঘাটের গতি .55)
+  const vm=(L[P.cur].v+P.up)*2;
+  G.vkm=(origin+dest==0||origin==1&&dest==-1)?Math.max(.2,(len-500)/Math.max(60*vm,vm*480-500/.55)):.4;
   const n=near(G.x,G.z);
   if(n.s>280&&n.s<len-280&&n.d>143){const k=(n.d-143)/n.d;G.x+=(n.px-G.x)*k;G.z+=(n.pz-G.z)*k;G.v*=.97}
 };

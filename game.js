@@ -60,7 +60,7 @@ let grab=null;const W=$('wh'),ang=e=>{const r=W.getBoundingClientRect();return M
 W.ondragstart=()=>false;W.onpointerdown=e=>{e.preventDefault();W.setPointerCapture(e.pointerId);grab=ang(e);G.ap=0;ui()};
 W.onpointermove=e=>{if(grab==null)return;let a=ang(e),d=Math.atan2(Math.sin(a-grab),Math.cos(a-grab));grab=a;G.r=cl(G.r+d*.42*(S.steerSensitivity||1),-1,1)};W.onpointerup=W.onpointercancel=()=>grab=null;
 $('horn').onclick=()=>{horn();G.o.forEach(o=>{if(o.t&&o.z-G.s<1.5)o.x+=o.x>G.x?.35:-.35})};
-$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%8;G.ch=G.h;G.note=CAMS[G.cam];const c=G.cam;setTimeout(()=>{if(G&&G.cam==c&&G.note==CAMS[c])G.note=''},1500);ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
+$('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff==1?2:G.ff==2?4:1;$('ff').textContent=(G.ff==1?'':G.ff+'×')||'1×';G.note='গতি '+G.ff+'×';ui()};$('cam').onclick=()=>{G.cam=(G.cam+1)%8;G.ch=G.h;G.note=CAMS[G.cam];const c=G.cam;setTimeout(()=>{if(G&&G.cam==c&&G.note==CAMS[c])G.note=''},1500);ui()};$('lt').onclick=()=>{G.lt^=1;ui()};
 $('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
 function startTrip(){if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
 const len=8+rlen(dest)/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
@@ -224,6 +224,10 @@ const DEN=[.18,.28,.48,.72],SEG=[40,56,80,112],PR=matchMedia('(pointer:coarse)')
 const GEO={t:new T.CylinderGeometry(.7,1,1,6),b:new T.IcosahedronGeometry(1,1),f:new T.ConeGeometry(1,1,4),s:new T.IcosahedronGeometry(1,0),c:new T.CircleGeometry(1,8).rotateX(-Math.PI/2),l:new T.PlaneGeometry(1,1,2,6)};
 {const q=GEO.l.attributes.position;for(let i=0;i<q.count;i++){const v=q.getY(i)+.5,x=q.getX(i)*Math.sin(Math.min(1,v*.9+.08)*3.14);q.setXYZ(i,x,.22*v-.55*v*v-Math.abs(x)*.25,v)}GEO.l.computeVertexNormals()}
 let chunks={},C;const FM={},leaf=c=>FM[c]||(FM[c]=new T.MeshPhongMaterial({color:c,side:T.DoubleSide}));
+{ // কচুরিপানা: গোল চকচকে পাতার গোছা
+ const P_=[];for(let k=0;k<7;k++){const a=k*.9+(k%2)*.2,up=k<4?.22:.6,r=k<4?.75:.42,at=(u,w)=>{const d=.12+r*(1+u),y=.05+d*up+(u*u+w*w)*.12,s=w*r*.8;return[Math.cos(a)*d-Math.sin(a)*s,y,Math.sin(a)*d+Math.cos(a)*s]};
+  for(let i=0;i<9;i++){const p=i/9*6.283,q=(i+1)/9*6.283,A=at(0,0),B=at(Math.cos(p),Math.sin(p)),C_=at(Math.cos(q),Math.sin(q));P_.push(...A,...C_,...B,...A,...B,...C_)}}
+ GEO.h=new T.BufferGeometry();GEO.h.setAttribute('position',new T.Float32BufferAttribute(P_,3));GEO.h.computeVertexNormals()}
 function part(g,c,x,y,z,sx,sy,sz,ry=0,rz=0,lv='core'){O.position.set(x,y,z);O.rotation.set(g=='l'?rz:0,ry,g=='l'?0:rz,'YXZ');O.scale.set(sx,sy,sz);O.updateMatrix();const B=C[lv];const q=B[g]||(B[g]={g,m:[],k:[]});q.m.push(O.matrix.clone());q.k.push(c)}
 function plant(x,y,z,sundar){const k=sundar?[9,10,11,11][R()*4|0]:(R()*9|0),h=.8+R()*.5,key=(x/350|0)+','+(z/350|0);C=chunks[key]||(chunks[key]={x:((x/350|0))*350,z:((z/350|0))*350,core:{},hi:{},lo:{}});
  const trunk=(H,r,c=0x5d422a,dx=0,dz=0,lean=0,lv)=>part('t',c,x+dx,y+H/2,z+dz,r,H,r,R()*6,lean,lv);

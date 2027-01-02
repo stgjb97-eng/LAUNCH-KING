@@ -70,7 +70,7 @@ function island(x,z,r){
       if(kash)part('s',0xe9e4d2,px+ox,.9+h,pz+oz,.14,.45,.14,0,(R()-.5)*.5,'hi')}}
   if(R()<.35){const q=R()*7;for(let i=0;i<7;i++){const[px,pz]=at(q+i*.035,r+3.4);part('t',0x8a7440,px,.7,pz,.09,2.4,.09,0,(R()-.5)*.2,'hi')}}
   for(let k=0;k<9*DEN[Q];k++){const q=R()*7,[px,pz]=at(q,r+4+R()*3);
-    for(let i=0;i<7;i++){const lx=px+(R()-.5)*3,lz=pz+(R()-.5)*3,s=.35+R()*.45;part('s',i%3?0x3f7a2a:0x56913a,lx,.45,lz,s,.16,s,R()*3,0,'hi')}
+    for(let i=0;i<6;i++){const lx=px+(R()-.5)*3.4,lz=pz+(R()-.5)*3.4,s=.45+R()*.4;part('h',[0x3d6b2c,0x527f33,0x6d9440][i%3],lx,.2,lz,s,s,s,R()*6,0,'hi')}
     if(R()<.3)part('s',0xa98bd0,px,.9,pz,.2,.35,.2,0,0,'hi')}
 }
 

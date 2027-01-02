@@ -192,7 +192,7 @@ setInterval(()=>{if(!G||!document.body.classList.contains('play'))return;
  const deg=((-G.h*180/Math.PI)%360+360)%360;
  spd.firstChild.innerHTML=`<b>${(Math.abs(G.v)/2).toFixed(1)}</b> knots ${G.v<-.05?'astern':'ahead'} &nbsp; ${Math.round(deg)%360}° ${['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]}`;
  spd.querySelector('i').style.left=(50+G.r*48)+'%';
- tb.ap.classList.toggle('on',!!G.ap);tb.ff.classList.toggle('on',G.ff>1);tb.lt.classList.toggle('on',!!G.lt);
+ tb.ap.classList.toggle('on',!!G.ap);tb.ff.classList.toggle('on',G.ff>1);if(tb.ff.dataset.f!=G.ff){tb.ff.dataset.f=G.ff;tb.ff.innerHTML='<b>'+G.ff+'×</b>'}tb.lt.classList.toggle('on',!!G.lt);
  const r=activeRoute,i=Math.min(G.wp||1,r.length-1);
  // অটো পাইলট বন্ধ থাকলেও পরের রুট-বিন্দুতে পৌঁছালে এগিয়ে যায়
  if(!G.ap&&i<r.length-1&&Math.hypot(N[r[i]][0]-G.x,N[r[i]][1]-G.z)<110)G.wp=i+1;

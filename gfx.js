@@ -163,11 +163,11 @@ function make(){
     let p;
     for(let s=280;s<len-280;s+=45){p=on(s,side*205);put(ground,p,190,[p[0],0,p[1],90,3,60,p[2]])}
     for(let s=280;s<len-280;s+=17){
-      const town=(s%700)<450;
+      const q0=on(s,0),town=Math.hypot(q0[0]-W3[0][0],q0[1]-W3[0][1])<650;
       if(town){const h=8+R()*(R()<.15?32:14);p=on(s,side*(180+R()*35));put(house,p,172,[p[0],h/2+1.5,p[1],11,h,12,p[2]]);put(roof,p,172,[p[0],h+2,p[1],12,1,13,p[2]])}
       for(let k=0;k<(town?1:3);k++){const r=2.6+R()*2.4;p=on(s+R()*15,side*(156+R()*(town?9:75)));put(trunk,p,150,[p[0],3,p[1],.8,4,.8,0]);put(leaf,p,150,[p[0],4+r,p[1],r,r*1.15,r,R()*6])}
     }
-    for(let s=400;s<len-300;s+=260){p=on(s+R()*90,side*(430+R()*90));put(hill,p,370,[p[0],0,p[1],110+R()*70,35+R()*35,100,R()*6])}
+    for(let s=400;s<len-300;s+=260){p=on(s+R()*90,side*(430+R()*90));0&&put(hill,p,370,[p[0],0,p[1],110+R()*70,35+R()*35,100,R()*6])}
   }
   for(const f of[.2,.6]){
     const s=len*f;let p=on(s,0);const y=p[2];deck.push([p[0],32,p[1],330,2.4,11,y]);
@@ -311,4 +311,71 @@ fx2=function(fx,fz){old(fx,fz);TM.value=performance.now()/1000;
         o.rotation.y=R()*6;o.scale.set(h*.9,h,h*.9);o.updateMatrix();im.setMatrixAt(k,o.matrix);im.setColorAt(k,col.set(C_[R()*4|0]))}
       g.boundingSphere=box.getBoundingSphere(new T.Sphere());g.boundingSphere.radius+=6;sc.add(im)}}
 };
+})();
+
+/* ===== ঢাকা মহানগর: সদরঘাটের পেছনে ঘন ভবন, রাস্তা, দোকান, দূরের স্কাইলাইন ===== */
+(()=>{
+const win=tex(64,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,64,128);for(let y=6;y<104;y+=14){q.fillStyle='#b9b4aa';q.fillRect(0,y+10,64,2);
+  for(let x=4;x<60;x+=12){q.fillStyle=R()<.2?'#6d7f86':'#2f3f49';q.fillRect(x,y,7,9)}}
+  for(let x=0;x<64;x+=13){q.fillStyle=['#a8432f','#1f6d52','#27558c','#c79a2b','#555'][x/13|0];q.fillRect(x,112,11,16)}});
+function city(){
+  const cells=new Map(),road=[],o=new T.Object3D(),col=new T.Color(),cx=W3[0][0],cz=W3[0][1];
+  const put=(x,z,w,h,d,c)=>{const k=(x/220|0)+','+(z/220|0);let a=cells.get(k);if(!a)cells.set(k,a=[]);a.push([x,z,w,h,d,c])};
+  const C_=[0xd9d2c3,0xb86f58,0x9fb3b8,0xe6e2d8,0xc4a062,0x9c8f86,0xcfc4b4,0x8fa08a];
+  const clear=(x,z)=>(x<-62||z<-250||x>230&&z<150)&&!(x>-62&&x<230&&z>-250)&&(x<0||activeRoute.every(n=>Math.hypot(N[n][0]-x,N[n][1]-z)>240));
+  for(let x=-850;x<=620;x+=19)for(let z=-850;z<=620;z+=19){
+    const px=cx+x+R()*3,pz=cz+z+R()*3;if(!clear(x,z)||(x<0&&z>480&&R()<.6))continue;
+    if((Math.round((x+850)/19))%5==0||(Math.round((z+850)/19))%6==0)continue; // রাস্তা
+    const far=Math.hypot(x,z),h=far<160?7+R()*14:far<450?10+R()*26:14+R()*(R()<.12?80:30);
+    put(px,pz,12+R()*5,h,12+R()*5,C_[R()*8|0]);
+    if(R()<.3)put(px+R()*4-2,pz+R()*4-2,4,h+3,4,0x8b8f92); // ছাদের পানির ট্যাংক
+  }
+  const box=new T.BoxGeometry(1,1,1),mat=new T.MeshLambertMaterial({map:win});
+  for(const a of cells.values()){const m=new T.InstancedMesh(box.clone(),mat,a.length),b=new T.Box3(),p=new T.Vector3();
+    a.forEach((v,i)=>{o.position.set(v[0],v[3]/2+1.4,v[1]);o.scale.set(v[2],v[3],v[4]);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(v[5]));b.expandByPoint(p.set(v[0],v[3]/2,v[1]))});
+    m.geometry.boundingSphere=b.getBoundingSphere(new T.Sphere());m.geometry.boundingSphere.radius+=60;sc.add(m)}
+  // শহরের ভিত্তি-জমি, যাতে ভবনের নিচে পানি না থাকে
+  const land=new T.MeshLambertMaterial({color:0x6f6b63});
+  for(const[x0,x1,z0,z1]of[[-900,-48,-900,480],[-48,660,-900,-250],[230,660,-250,150]]){
+    const m=new T.Mesh(new T.BoxGeometry(x1-x0,3,z1-z0),land);m.position.set(cx+(x0+x1)/2,0,cz+(z0+z1)/2);m.userData.keep=1;sc.add(m)}
+}
+let own;const old=fx2;
+fx2=function(fx,fz){old(fx,fz);
+  if(own!==sc){own=sc;if(origin==0||dest==-1)city()}
+  const x=G.x-W3[0][0],z=G.z-W3[0][1];
+  if(x<-46&&x>-900&&z<470&&z>-900){G.x=W3[0][0]-46;G.v*=.9}
+  if(z<-246&&z>-500)G.z=W3[0][1]-246;
+};
+})();
+
+/* ===== মানুষ: মুখ, হাত-পা, লুঙ্গি/প্যান্ট/শাড়ি ===== */
+(()=>{
+const leg=new T.CylinderGeometry(.09,.07,.8,6),torso=new T.CylinderGeometry(.27,.2,.72,8),skirt=new T.CylinderGeometry(.2,.32,.85,8),
+  arm=new T.CylinderGeometry(.07,.055,.68,5),head=new T.SphereGeometry(.17,9,7),eye=new T.BoxGeometry(.04,.025,.02),hair=new T.SphereGeometry(.185,9,5,0,6.29,0,1.5);
+const pick=a=>a[R()*a.length|0];
+person=function(p,x,y,z){const g=new T.Group(),shirt=pick([0xc93c4a,0x3567c9,0xe0d6c2,0x1fa79a,0xf4f4f0,0x6b4a8a,0x3a4a3a]),low=pick([0x2b2f45,0x3d3d3d,0x5a6b7a,0x6e3b3b]),
+  skin=pick([0xb07a55,0x96603f,0xc08a62]),kind=R(),stride=R()<.4?.28:0;
+ for(const s of[-1,1]){if(kind>.35){const l=add(g,leg,low,s*.11,.42,s*stride*.25);l.rotation.x=s*stride}
+   const a=add(g,arm,shirt,s*.33,1.12,-s*stride*.2);a.rotation.z=s*.12;a.rotation.x=-s*stride;
+   ball(g,skin,s*.38,.77,0,.06,.08,.06);ball(g,0x1b1210,s*.11,.05,.05,.09,.05,.15);add(g,eye,0x140c08,s*.06,1.72,.162)}
+ if(kind<=.35)add(g,skirt,kind<.18?shirt:low,0,.47,0);
+ add(g,torso,shirt,0,1.18,0).scale.z=.68;add(g,arm,skin,0,1.56,0).scale.set(1,.2,1);
+ ball(g,skin,0,1.7,0,1,1.12,1).geometry=head;ball(g,skin,0,1.68,.17,.03,.045,.035);
+ add(g,hair,kind<.18?shirt:0x17100c,0,1.73,-.025);
+ g.scale.setScalar(.95+R()*.15);g.position.set(x,y,z);p.add(g);return g};
+})();
+
+/* ===== দ্রুত Go (লোডিং পর্দা) ও ফ্রেম অনুযায়ী রেজোলিউশন ===== */
+(()=>{
+const ov=document.createElement('div');ov.textContent='যাত্রা প্রস্তুত হচ্ছে…';
+ov.style.cssText='position:fixed;inset:0;z-index:999;display:none;place-items:center;background:#07182b;color:#fff;font-size:22px';document.body.append(ov);
+let busy=false,pass=false;
+document.addEventListener('click',e=>{const b=e.target.closest('#go');if(!b||pass||P.fuel<30||P.hp<20)return;
+  e.stopImmediatePropagation();if(busy)return;busy=true;ov.style.display='grid';
+  setTimeout(()=>{pass=true;try{b.click()}finally{pass=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.style.display='none';busy=false}))}},60)},true);
+let prev=0,sum=0,n=0;
+(function watch(t){requestAnimationFrame(watch);const d=t-prev;prev=t;
+  if(typeof G!='object'||!G){sum=n=0;return}if(d>200)return;
+  sum+=d;if(++n<90)return;const avg=sum/n;sum=n=0;const r=ren.getPixelRatio(),max=Math.min(devicePixelRatio,PR[Q]);
+  if(avg>27&&r>.7)ren.setPixelRatio(Math.max(.7,r-.15));else if(avg<18&&r<max)ren.setPixelRatio(Math.min(max,r+.1))})(0);
 })();

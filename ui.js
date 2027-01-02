@@ -76,8 +76,8 @@ setInterval(()=>{if(G&&rnd&&!G.pause&&G.t>next)roll()},1000);
 })();
 
 ;(()=>{ // studio: launch colours, searchlight controls, engine + water sound
-let X={body:null,roof:null,win:null,on:1,col:0,br:1,spd:1};try{Object.assign(X,JSON.parse(localStorage.lkx||'{}'))}catch(e){}
-window.LKX=X;const keep=()=>{try{localStorage.lkx=JSON.stringify(X)}catch(e){}};
+let X={body:null,roof:null,win:null,on:0,col:0,br:1,spd:1};try{Object.assign(X,JSON.parse(localStorage.lkx2||'{}'))}catch(e){}
+window.LKX=X;const keep=()=>{try{localStorage.lkx2=JSON.stringify(X)}catch(e){}};
 const white=[0xf4f4f0,0xeef0ec];
 function paint(g){g.traverse(o=>{if(!o.isMesh)return;if(!o.userData.om)o.userData.om=o.material;const p=o.geometry.parameters||{},roof=p.height==.25;
  const f=m=>{if(!m.color||m.transparent)return m;let c=null;if(m.map&&Array.isArray(o.userData.om))c=X.win;else if(!m.map&&white.includes(m.color.getHex()))c=roof?X.roof:X.body;
@@ -93,7 +93,9 @@ function render(){box_.innerHTML='';const row=(t)=>{const d=document.createEleme
  const n=row('নাম');btnIn(n,'বদলান',()=>{const v=prompt('লঞ্চের নাম',P.nm[P.cur]||L[P.cur].n);if(v){P.nm[P.cur]=v.slice(0,24);alert('পরের যাত্রায় নতুন নাম দেখা যাবে')}});
  const l=row('সার্চলাইট');btnIn(l,X.on?'ON':'OFF',()=>X.on^=1);L_.forEach((c,i)=>btnIn(l,X.col==i?'✓':' ',()=>X.col=i,c));
  for(const[k,t]of[['br','উজ্জ্বলতা'],['spd','ঘোরার গতি']]){const d=row(t),r=document.createElement('input');r.type='range';r.min=0;r.max=2.5;r.step=.1;r.value=X[k];r.oninput=()=>{X[k]=+r.value;keep()};d.append(r)}
- const e=row('');btnIn(e,'Reset',()=>Object.assign(X,{body:null,roof:null,win:null,on:1,col:0,br:1,spd:1}));btnIn(e,'বন্ধ',()=>box_.hidden=true)}
+ const h=row('হর্ন');['ভারী','মাঝারি','চিকন','জাহাজ','বাঁশি'].forEach((t,i)=>btnIn(h,(P.horn==i?'✓ ':'')+t,()=>{P.horn=i;horn()}));
+ const s=row('লঞ্চ বদল');P.own.forEach(i=>btnIn(s,(P.cur==i?'✓ ':'')+L[i].n,()=>{P.cur=i;sc.remove(me);me=launch(cols[P.col],i,P.nm[i]||L[i].n)}));
+ const e=row('');btnIn(e,'Reset',()=>Object.assign(X,{body:null,roof:null,win:null,on:0,col:0,br:1,spd:1}));btnIn(e,'বন্ধ',()=>box_.hidden=true)}
 btn.onclick=()=>{box_.hidden=!box_.hidden;if(!box_.hidden)render()};
 X.lights=L_;
 // sound: engine hum and water wash follow the speed
@@ -133,3 +135,30 @@ setInterval(()=>{if(typeof G!='object'||!G||$('game').style.display!='block'||!w
  u.hk.value=u.hdr.value?(G.vn==1?.08:G.vn>=2?.6:.25):0},1500);
 window.LKPBR=()=>({mats:cache.size,env:!!env,q:Q});
 })();
+
+;(()=>{ // searchlight dial, boats that give way, trip notices
+const dial=document.createElement('canvas');dial.width=dial.height=120;dial.style.cssText='position:absolute;z-index:13;width:84px;height:84px;touch-action:none;left:calc(min(38vh,38vw) + 24px);bottom:10px;display:none';
+const note=document.createElement('div');note.style.cssText='position:absolute;z-index:14;left:50%;top:104px;transform:translateX(-50%);max-width:70vw;background:#0d141de6;border-left:4px solid #38e1c6;border-radius:10px;padding:8px 14px;font-size:13px;pointer-events:none;display:none;text-align:center';
+$('game').append(dial,note);
+const aim=e=>{const r=dial.getBoundingClientRect();G.lyaw=-Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))};
+dial.onpointerdown=e=>{e.preventDefault();e.stopPropagation();dial.setPointerCapture(e.pointerId);aim(e)};dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))aim(e)};
+function draw(){const x=dial.getContext('2d'),a=G.lyaw||0;x.clearRect(0,0,120,120);x.fillStyle='#0b1118cc';x.strokeStyle='#e9b83e';x.lineWidth=4;x.beginPath();x.arc(60,60,56,0,7);x.fill();x.stroke();
+ const px=60-Math.sin(a)*42,py=60-Math.cos(a)*42;x.strokeStyle='#fff3b088';x.lineWidth=10;x.beginPath();x.moveTo(60,60);x.lineTo(px,py);x.stroke();x.fillStyle='#fff3b0';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.fillStyle='#c4183c';x.fillRect(53,46,14,28)}
+let timer=0;const say=(t,bad)=>{note.textContent=t;note.style.borderColor=bad?'#ff3b55':'#38e1c6';note.style.display='block';clearTimeout(timer);timer=setTimeout(()=>note.style.display='none',3500)};
+let boats=[],trip=null,flag={},last=0;
+function spawn(b,first){const d=first?60+Math.random()*260:240+Math.random()*120,s=(Math.random()-.5)*90,fx=Math.sin(G.h),fz=Math.cos(G.h);b.position.set(G.x+fx*d+fz*s,.5,G.z+fz*d-fx*s);b.rotation.y=Math.random()*6}
+function boat(){const g=new T.Group(),add_=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,new T.MeshPhongMaterial({color:c}));m.position.set(x,y,z);g.add(m)};add_(new T.BoxGeometry(2,.8,7),0x4a2f1c,0,0,0);add_(new T.BoxGeometry(1.6,.9,2.4),0xb08a4a,0,.8,-.6);add_(new T.CylinderGeometry(.25,.3,1.6,8),0x1d6fb8,0,1.2,2.4);add_(new T.SphereGeometry(.32,8,6),0x8d5a3a,0,2.3,2.4);sc.add(g);return g}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(typeof G!='object'||!G||$('game').style.display!='block'||!me)return;
+ if(trip!==G){trip=G;flag={};boats.forEach(b=>sc.remove(b));boats=[0,1,2,3,4].map(boat);boats.forEach(b=>spawn(b,true))}
+ dial.style.display=G.lt?'block':'none';if(G.lt)draw();if(G.pause)return;
+ const fx=Math.sin(G.h),fz=Math.cos(G.h);
+ for(const b of boats){const dx=b.position.x-G.x,dz=b.position.z-G.z,ahead=dx*fx+dz*fz,side=dx*fz-dz*fx;
+  if(ahead>-20&&ahead<110&&Math.abs(side)<30){const k=(side<0?-1:1)*14*dt;b.position.x+=fz*k;b.position.z-=fx*k;b.rotation.y=G.h+(side<0?-1.57:1.57)}
+  else{b.position.x+=Math.sin(b.rotation.y)*1.5*dt;b.position.z+=Math.cos(b.rotation.y)*1.5*dt}
+  if(ahead<-80||Math.hypot(dx,dz)>450)spawn(b)}
+ const p=W3[dest+1],d=Math.hypot(p[0]-G.x,p[1]-G.z),kn=Math.abs(G.v)/2;
+ if(!flag.go&&kn>1){flag.go=1;say('লঞ্চ ঘাট ছাড়ছে। শুভ যাত্রা, ক্যাপ্টেন!')}
+ if(!flag.near&&d<400){flag.near=1;say('সামনে '+D[dest][0]+' ঘাট। গতি কমান।')}
+ if(d<180&&kn>4&&t-(flag.fast||0)>6000){flag.fast=t;say('গতি বেশি! ভিড়তে ৪ নটের নিচে নামান।',1)}}
+requestAnimationFrame(tick)})();

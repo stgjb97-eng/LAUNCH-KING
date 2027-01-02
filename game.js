@@ -37,7 +37,7 @@ $('bh').onclick=()=>{P.horn=(P.horn+1)%3;horn();menu()};
 $('bu').onclick=async()=>{const c=40000*(P.up+1);if(P.up<6&&await ask('আপগ্রেড '+tk(c))&&pay(c))P.up++;menu()};
 $('br').onclick=()=>{const c=(200-P.hp-P.fuel)*150;if(pay(c))P.hp=P.fuel=100;menu()};
 let ac;function tone(f,t,v){if(!S.sound)return;ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v*(S.soundVolume??.75);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
-function horn(){const f=[110,160,220][P.horn];tone(f,1.4,.15);tone(f*1.26,1.4,.1)}
+function horn(){const f=[110,160,220,85,300][P.horn]||110;tone(f,1.4,.15);tone(f*1.26,1.4,.1)}
 const GN=['FULL','HALF','SLOW','STOP','SLOW','HALF','FULL','ASTERN'],GV=[1,.65,.35,0,-.15,-.3,-.45,-.6];
 // throttle lever: only #lever moves. G.g is the single source of truth.
 // LY = lever offset per notch, LB = tap row of each fixed label (% of control height)
@@ -315,7 +315,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  people=people.filter(q=>q.t<1.6||(sc.remove(q.m),0))}
 function spin(t){if(!me.spin||me.spin[0].l.parent!==sc){me.spin=[0,1].map(i=>{const l=new T.SpotLight(i?0x9fd4ff:0xfff0c0,0,190,.22,.6,1.2),cone=new T.ConeGeometry(9,90,20,1,true);cone.translate(0,-45,0);cone.rotateX(-Math.PI/2);
   const b=new T.Mesh(cone,new T.MeshBasicMaterial({color:l.color,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));sc.add(l,l.target,b);return{l,b}})}
- const X=window.LKX||{on:1,br:1,spd:1,col:0},on=X.on?(G.lk||0):0,U=water.material.uniforms,a=G.spa_=(G.spa_||0)+Math.min(.1,t-(G.spt||t))*1.1*X.spd;G.spt=t;const y=me.position.y+13;U.spa.value=a;U.spk.value=on*X.br;
+ const X=window.LKX||{on:0,br:1,spd:1,col:0},on=X.on?(G.lk||0):0,U=water.material.uniforms,a=G.spa_=(G.spa_||0)+Math.min(.1,t-(G.spt||t))*1.1*X.spd;G.spt=t;const y=me.position.y+13;U.spa.value=a;U.spk.value=on*X.br;
  me.spin.forEach((s,i)=>{const r=a+i*Math.PI,x=G.x+Math.sin(G.h)*(i?-7:7),z=G.z+Math.cos(G.h)*(i?-7:7);s.l.position.set(x,y,z);s.l.target.position.set(x+Math.sin(r)*70,0,z+Math.cos(r)*70);if(X.lights){s.l.color.set(X.lights[X.col]);s.b.material.color.set(X.lights[X.col])}s.l.intensity=2.6*on*X.br;s.b.position.set(x,y,z);s.b.lookAt(s.l.target.position);s.b.visible=on>.02;s.b.material.opacity=.1*on*X.br})}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[70,28,0,14],[-62,20,0,0],[72,15,Math.PI/2,0],[12,135,0,45],[-6,17,0,40],[-19,12,0,90],[-25,15,Math.PI,70]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
@@ -332,7 +332,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);const cdt=Math.min(.1,t-(G.camT||t));G.camT=t;const ease=k=>1-Math.pow(1-k,cdt*30),far_=1+.09*Math.min(1,Math.abs(G.v)/22);G.zs=(G.zs||1)+(far_-(G.zs||1))*ease(.04);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:ease(.05));cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*G.zs*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm+me.position.y*.25,G.z-Math.cos(G.ch+orb+side)*bk*zm*G.zs*Math.cos(orbV)),cam.position.lengthSq()?ease(.15):1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);if(G.intro){const k=(performance.now()-G.intro)/6000;if(k>=1)G.intro=0;else{const s=k*k*(3-2*k),o=(1-s)*2.4,d=230-170*s;cam.position.set(G.x+Math.sin(G.h+Math.PI+o)*d,130-100*s,G.z+Math.cos(G.h+Math.PI+o)*d);cam.lookAt(G.x,5,G.z-60*(1-s))}}shade();fx2(fx,fz);noukaUpdate();reflect();ren.render(sc,cam)}
 let shT=0,grade='';
 function shade(){extras();const n=G.vn,f=Q<(MOBILE?2:1)?'none':n==1?'contrast(1.08) saturate(1.05) brightness(1.04)':n>=2?'contrast(1.1) saturate(1.22) sepia(.12)':`contrast(${1.04+Q*.025}) saturate(${1.05+Q*.05})`;
- if(f!=grade){grade=f;$('c').style.filter=f}
+ // no CSS filter or overlay on the WebGL canvas: Android compositors smear it
   const fov=62+(Q?Math.min(1,Math.abs(G.v)/18)*7+(G.ff>1?3:0):0);if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*.05;cam.updateProjectionMatrix()}
  const now=performance.now();if(now-shT<1000)return;shT=now;const an=Math.min([1,2,4,8][Q],ren.capabilities.getMaxAnisotropy());
  sc.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(m.map&&m.map.anisotropy!=an){m.map.anisotropy=an;m.map.needsUpdate=true}if(m.isMeshPhongMaterial)finish(m)}
@@ -354,7 +354,7 @@ function extras(){const n=G.vn;
   aoM=new T.Mesh(new T.PlaneGeometry(18,52),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));aoM.rotation.x=-Math.PI/2;aoM.position.y=.9;me.add(aoM)}
  aoM.visible=Q>=1;
  if(G.boom){G.boom=0;for(let i=0;i<[6,10,16,22][Q];i++){const m=sprite({color:i%3?0xff8a1e:0xffe27a,opacity:.9},1.2,1.2);m.position.set(G.x+Math.sin(G.h)*18+(R()-.5)*8,2+R()*4,G.z+Math.cos(G.h)*18+(R()-.5)*8);puffs.push({m,up:.1+R()*.25,t:.8})}}
- if(!fxO){fxO=[0,1].map(()=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;pointer-events:none';$('c').after(d);return d})}
+ return;if(!fxO){fxO=[0,1].map(()=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;pointer-events:none';$('c').after(d);return d})}
  const fast=Math.abs(G.v)>9||G.ff>1,key=[Q,n,G.vw,fast,!!G.intro].join();if(key==fxKey)return;fxKey=key;const[a,b]=fxO;
  // sun light scattering in haze
  a.style.background=Q>=2&&n!=1?`radial-gradient(ellipse at 22% 8%,rgba(255,${n>=2?170:230},150,${G.vw==2?.35:.18}),transparent 55%)`:'none';

@@ -24,7 +24,7 @@ const from=$('from');if(from){from.innerHTML=Array.from({length:D.length+1},(_,i
 $('dst').innerHTML='';D.forEach((d,i)=>{const b=document.createElement('button');const path=routeFor(origin,i+1);b.className=i==dest?'on':'';b.disabled=!path.length||origin===i+1;b.innerHTML=`<b>${d[0]}</b><br><small>${path.length?(rlen(i)||d[1]*KM_BOOST).toFixed(0)+' কিমি নদীপথ · '+tk(fare(i)):'সরাসরি রুট নেই'}</small>`;b.onclick=()=>{dest=i;menu()};$('dst').append(b)});
 $('stat').textContent=`১২টি সংরক্ষিত Auto Route · ${placeName(origin)} → ${D[dest][0]} · ক্যাপ্টেনের রেকর্ড: ${P.trips} ট্রিপ, মোট আয় ${tk(P.earn)}`;drawRoute();save()}
 // কিলোমিটার ও ভাড়া বাড়াতে-কমাতে শুধু এই দুটি সংখ্যা বদলান
-const KM_BOOST=1.25,MONEY_BOOST=1.25,PER_KM=26/KM_BOOST;
+const KM_BOOST=1.25,MONEY_BOOST=1.25,PER_KM=39/KM_BOOST;
 const fare=i=>D[i][1]*L[P.cur].c*.8*MONEY_BOOST*(1+(night&&.15)+(wx&&.2)+(roof&&.3));
 function show(id){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('show',e.id==id));$('game').style.display=id=='game'?'block':'none'}
 function garage(){$('list').innerHTML='';L.forEach((l,i)=>{const own=P.own.includes(i),e=document.createElement('button');e.className='card'+(i==P.cur?' on':'')+(i==19?' g':'');e.innerHTML=(i==19?`<img src="${art.src}" width="100%">👑 `:'')+`<b>${l.n}</b><br>${l.v.toFixed(1)} নট · ${l.c} জন<br>${own?'কেনা আছে':tk(l.p)}`;
@@ -67,7 +67,7 @@ const len=8+rlen(dest)/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R(
 G={s:0,x:W3[origin][0],z:W3[origin][1],h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,lyaw:0,pause:0,left:0,t:0,hit:0,wp:1};G.intro=performance.now();show('game');ui()}
 $('go').onclick=startTrip;
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
-const T=THREE,LL=p=>[(p[1]-90.41)*2900,(23.71-p[0])*2900];
+const T=THREE,LL=p=>[(p[1]-90.41)*4350,(23.71-p[0])*4350];
 const W3=[[23.71,90.41],[23.23,90.65],[22.70,90.37],[22.36,90.33],[22.69,90.65],[22.28,91.10],[21.82,90.12],[22.58,89.97],[22.16,90.12],[22.42,90.55],[22.20,90.95],[22.49,91.45],[21.45,91.97]].map(LL),
 N=W3.concat([[23.55,90.60],[22.92,90.72],[21.85,91.65]].map(LL)),M13=[0,13,1],MB=[0,13,1,14,2],BH=[0,13,1,14,4],
 ROUTE=[M13,MB,[...MB,3],BH,[...BH,10,5],[...MB,3,6],[...MB,7],[...MB,3,8],[...BH,9],[...BH,10],[...BH,10,5,11],[...BH,10,5,11,15,12]];
@@ -103,11 +103,11 @@ const npcShips=[];let berth=0;
 // from the reference sheet: hull, lower line, name colour, bow swoosh (0 = none), size
 const B=0x1457b8,GR=0x15803d,RD=0xc1121f,NV=0x17233f;
 const LOOK=[[B,RD,'#12338c',0,1.2],[GR,RD,'#0f6b2c',0,1.1],[NV,RD,'#c1121f',0,.98],[B,RD,'#12338c',0,1.18],[B,RD,'#c1121f',RD,1.25],[B,NV,'#12338c',0,1.08],[B,NV,'#0f6b2c',0,1.14],[GR,RD,'#0f6b2c',0,1.04],[B,RD,'#12338c',RD,1.22],[GR,RD,'#0f6b2c',RD,1.06],[B,RD,'#12338c',B,1],[B,NV,'#12338c',0,.92],[B,NV,'#12338c',0x2a9df4,.98],[B,RD,'#12338c',RD,1.12],[0x3c4238,0xd9a21b,'#c1121f',0,.86],[B,NV,'#12338c',0x2a9df4,.96],[NV,RD,'#12338c',0,.9],[B,NV,'#12338c',0,.94],[B,NV,'#12338c',0x2a9df4,.88],[0x8f1522,NV,'#c1121f',0,.9]];
-function launch(col,i,name){const f=FLEET[i],k=LOOK[i],g=launch0(col==null||col===cols[0]?k[0]:col,i,name),len=30+i*.6,wd=8+i*.12,b=wd/2;
+function launch(col,i,name){const f=FLEET[i],k=LOOK[i],g=launch0(col==null||col===cols[0]?k[0]:col,i,name),len=44+i*.8,wd=8+i*.12,b=wd/2;
  for(const e of[-1,1]){if(k[3])for(let n=0;n<6;n++)box(g,.1,.25+Math.sin(n/5*Math.PI*.8)*1.5,1,k[3],e*(b+.08),2.5+Math.sin(n/5*Math.PI*.8)*.7,len*.08+n);
   sign(g,f[1]+' • '+f[2],11,e*(b+.2),3.9,-4,e*1.57,'#f4f4f0',k[2])}
  g.scale.setScalar(k[4]);return g}
-function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=30+i*.6,wd=8+i*.12,a=len/2,b=wd/2,d=2;
+function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=44+i*.8,wd=8+i*.12,a=len/2,b=wd/2,d=2;
  const s=new T.Shape();s.moveTo(-b*.75,-a);s.quadraticCurveTo(-b,-a,-b,-a+3);s.lineTo(-b,a*.4);s.quadraticCurveTo(-b*.95,a*.85,0,a+5);s.quadraticCurveTo(b*.95,a*.85,b,a*.4);s.lineTo(b,-a+3);s.quadraticCurveTo(b,-a,b*.75,-a);
  const e=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:20});e.rotateX(Math.PI/2);
  const slab=(c,y,t,w,l)=>add(g,e,c,0,y,0).scale.set(w,t,l);
@@ -158,10 +158,15 @@ function ghat(n,x,z,i){const g=new T.Group();g.userData.ghat=1;g.position.set(x,
  for(let a=-20;a<=20;a+=8){add(g,new T.TorusGeometry(.9,.35,6,10),0x141414,5.3,1,a).rotation.y=1.57;cyl(g,.18,4,0xdddddd,-2,4.2,a);cyl(g,.35,.8,0xf4b62c,4,2.6,a+3)}
  terminal(g,i);dress(g,i);bazaarGhat(g,i);
  sign(g,n+' লঞ্চ ঘাট',24,3.6,8.2,0,1.57,'#0b2947');
+ if(i<2){box(g,3,5,96,0xe8e4d8,-9,4,0);box(g,5,.5,100,0x1d6fb8,-8,7,0);
+  sign(g,i?'চাঁদপুর লঞ্চ ঘাট':'ঢাকা সদরঘাট',26,-6,14,0,1.57,'#1646a0');
+  sign(g,i?'চাঁদপুর পৌরসভা':'ঢাকা নদী বন্দর',15,-6,17.8,0,1.57,'#f4f4f0','#10306a');
+  sign(g,i?'যাত্রী টার্মিনাল':'বাংলাদেশ অভ্যন্তরীণ নৌ-পরিবহন',17,-6,11,-28,1.57,'#147a45');
+  sign(g,i?'চাঁদপুর নদী বন্দর':'যাত্রীবাহী লঞ্চ টার্মিনাল',17,-6,11,28,1.57,'#b81f2d')}
  for(let k=0;k<11;k++){const h=5+R()*(i?9:22),a=-52+k*10.4,c=['#d8c3a0','#b5654d','#9bb3b8','#e6e0d0','#c9a24a'][k%5],m=TXT['b'+c]||(TXT['b'+c]=winTex(c,3));m.userData.d.wrapT=T.RepeatWrapping;const bx=new T.BoxGeometry(8,h,8),uv=bx.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*(h/3|0));add(g,bx,[m,m,M(0x777770),M(c),m,m],-24-R()*14,1.5+h/2,a)}
  for(let k=0;k<34;k++)plant(x-10-R()*8,1.5,z-60+R()*120,i==6);for(let k=0;k<5;k++)village(x-44-R()*6,1.5,z-50+k*24);
  for(let k=0;k<30;k++)person(g,-8+R()*11,2.2,-22+R()*44);
- for(const a of[-26,-13,13,26]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.multiplyScalar(.62);p.userData.at=[x+21,z+a];bake(p);npcShips.push(p);isles.push([x+21,z+a,5])}
+ for(const a of[-26,-13,13,26]){const k=[2,14,8,19,5,16,11,17][berth%8],p=launch(null,k,L[k].n),h=[1,1.18,.9,1.08][berth++%4];p.position.set(x+26,0,z+a);p.rotation.y=-Math.PI/2;p.scale.multiplyScalar(.62);p.scale.y*=h;p.userData.at=[x+26,z+a];bake(p);npcShips.push(p);isles.push([x+26,z+a,5])}
  for(let k=0;k<4;k++){const b=box(g,2,.9,7,0x5a3a22,9+R()*4,.4,(k<2?-1:1)*(58+k*5));person(b,0,.3,0)}
  bake(g)}
 const WAVE=`uniform float t,amp,spd;uniform vec4 boat;
@@ -295,7 +300,7 @@ $('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরাম
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 function bump(d){if(G.hit>0)return;G.hit=2;G.boom=1;P.hp-=d*(roof?1.5:1);G.v*=-.3;tone(60,.4,.3)}
 // launches berth nose-first, straight into the gap at the ghat
-const berthX=p=>W3[p][0]+7+(20+P.cur*.3)*LOOK[P.cur][4];
+const berthX=p=>W3[p][0]+7+(28+P.cur*.4)*LOOK[P.cur][4];
 function docking(dt){const d=G.dock,x=berthX(dest+1),z=W3[dest+1][1];
  // first line up in front of the berth, then go straight in
  const tx=d.in?x:x+45,ex=tx-G.x,ez=z-G.z,l=Math.hypot(ex,ez),want=d.in?-Math.PI/2:Math.atan2(ex,ez),turn=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));
@@ -309,7 +314,7 @@ function step(dt){if(!G.berthed){G.berthed=1;G.x=berthX(origin);G.z=W3[origin][1
   if(G.ap){autoPilot(dt,dx,dz,dist);if(Math.sin(G.h)<-.9&&G.x-W3[origin][0]<90&&Math.abs(G.z-W3[origin][1])<30){G.g=5;G.r=0}ui()}
   else if(grab==null)G.r*=1-dt*.5;
   const t=(P.fuel>0?GV[G.g]:0)*(l.v+P.up)*2;G.v+=(t-G.v)*dt*(G.g==3?.9:.5);
-  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));G.x+=Math.sin(G.h)*G.v*dt;G.z+=Math.cos(G.h)*G.v*dt;
+  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));G.x+=Math.sin(G.h)*G.v*.55*dt;G.z+=Math.cos(G.h)*G.v*.55*dt;
   P.fuel=Math.max(0,P.fuel-Math.abs(G.v)*dt*.01);
   const fx=Math.sin(G.h),fz=Math.cos(G.h);
   for(const q of[14,0,-13]){const a=G.x+fx*q,b=G.z+fz*q;

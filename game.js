@@ -99,16 +99,18 @@ function crowd(p,x0,x1,y,z0,z1,n){n=n*DEN[Q]|0;const col=[0xc93c4a,0x3567c9,0xf4
 // name, company, route, hull colour, stripe colour, funnels (colours are game designs, not real liveries)
 const FLEET=[['সুন্দরবন ১৬','সুন্দরবন নেভিগেশন','বরিশাল',0xf4f4f0,0x1d4fa3,2],['পারাবত ১৮','পারাবত লঞ্চ কোম্পানি','বরিশাল',0xc93c4a,0xf4f4f0,1],['সুরভী ৯','সুরভী শিপিং লাইন্স','বরিশাল',0x1fa79a,0xf4b62c,2],['কীর্তনখোলা ১০','সালমা শিপিং কর্পোরেশন','বরিশাল',0x1d4fa3,0xc93c4a,1],['মানামী','সালাম শিপিং লাইন্স','বরিশাল',0xf4f4f0,0xc93c4a,3],['কুয়াকাটা ২','ডলফিন ওয়াটার ট্রান্সপোর্ট','বরিশাল',0x2a8fd0,0xf4f4f0,2],['অ্যাডভেঞ্চার ৯','নিজাম শিপিং লাইন্স','বরিশাল',0xe8743b,0x14315c,1],['গ্রিন লাইন ২ ও ৩','গ্রিন লাইন ওয়াটার ওয়েজ','দিবা সার্ভিস',0x2f9e54,0xf4f4f0,0],['সুন্দরবন ১০','সুন্দরবন নেভিগেশন','বরিশাল',0xf4f4f0,0x2f9e54,2],['পারাবত ১২','পারাবত লঞ্চ কোম্পানি','বরিশাল',0x8f2226,0xf4b62c,1],['কর্ণফুলী ১৩','কর্ণফুলী শিপিং','ভোলা',0x3567c9,0xf4b62c,2],['ভোলা','এমভি ভোলা শিপিং','ভোলা',0x14315c,0x38e1c6,1],['তাসরিফ ৪','ফেয়ারী শিপিং লাইন্স','ভোলা',0xf4b62c,0xc93c4a,2],['গ্লোরী অব শ্রীনগর ৭','শ্রীনগর শিপিং','ভোলা',0x6b3fa0,0xf4f4f0,3],['সোনারতরী ১','মদিনা নদীবন্দর','চাঁদপুর',0xd9a21b,0x14315c,1],['ময়ূর ৭','ময়ূর শিপিং','চাঁদপুর',0x0f7c8c,0xe8743b,2],['ইমাম হাসান ৫','ইমাম হাসান শিপিং','চাঁদপুর',0xf4f4f0,0x0f7c8c,1],['এ আর খান ১','পটুয়াখালী রুট','পটুয়াখালী',0xb3122a,0x14315c,2],['কুয়াকাটা ১','পটুয়াখালী রুট','পটুয়াখালী',0x1c6e4a,0xf4b62c,1],['রাজহংস ৮','বরগুনা রুট','বরগুনা',0xeef3f8,0xe8743b,3]];
 const npcShips=[];let berth=0;
-function launch(col,i,name){const f=FLEET[i],g=launch0(col==null?f[3]:col,i,name),len=30+i*.6,wd=8+i*.12,top=2.9+(L[i].d+1)*2.4;
- for(const x of[-wd/2-.05,wd/2+.05]){box(g,.12,.5,len*.75,f[4],x,2.1,-2);box(g,.14,.3,len*.6,f[4],x*.94,top,-3)}
- for(let k=0;k<f[5];k++){cyl(g,.55,3,f[4],(k-(f[5]-1)/2)*1.8,top+1.5,-len*.22);cyl(g,.6,.5,0x222222,(k-(f[5]-1)/2)*1.8,top+3.2,-len*.22)}
- for(const e of[-1,1])sign(g,f[1]+' • '+f[2],11,e*(wd/2+.2),3.9,-2,e*1.57,'#f4f4f0','#14315c');
- return g}
-function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=30+i*.6,wd=8+i*.12,a=len/2,b=wd/2,d=L[i].d+1;
+// from the reference sheet: hull, lower line, name colour, bow swoosh (0 = none), size
+const B=0x1457b8,GR=0x15803d,RD=0xc1121f,NV=0x17233f;
+const LOOK=[[B,RD,'#12338c',0,1.2],[GR,RD,'#0f6b2c',0,1.1],[NV,RD,'#c1121f',0,.98],[B,RD,'#12338c',0,1.18],[B,RD,'#c1121f',RD,1.25],[B,NV,'#12338c',0,1.08],[B,NV,'#0f6b2c',0,1.14],[GR,RD,'#0f6b2c',0,1.04],[B,RD,'#12338c',RD,1.22],[GR,RD,'#0f6b2c',RD,1.06],[B,RD,'#12338c',B,1],[B,NV,'#12338c',0,.92],[B,NV,'#12338c',0x2a9df4,.98],[B,RD,'#12338c',RD,1.12],[0x3c4238,0xd9a21b,'#c1121f',0,.86],[B,NV,'#12338c',0x2a9df4,.96],[NV,RD,'#12338c',0,.9],[B,NV,'#12338c',0,.94],[B,NV,'#12338c',0x2a9df4,.88],[0x8f1522,NV,'#c1121f',0,.9]];
+function launch(col,i,name){const f=FLEET[i],k=LOOK[i],g=launch0(col==null||col===cols[0]?k[0]:col,i,name),len=30+i*.6,wd=8+i*.12,b=wd/2;
+ for(const e of[-1,1]){if(k[3])for(let n=0;n<6;n++)box(g,.1,.25+Math.sin(n/5*Math.PI*.8)*1.5,1,k[3],e*(b+.08),2.5+Math.sin(n/5*Math.PI*.8)*.7,len*.08+n);
+  sign(g,f[1]+' • '+f[2],11,e*(b+.2),3.9,-4,e*1.57,'#f4f4f0',k[2])}
+ g.scale.setScalar(k[4]);return g}
+function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=30+i*.6,wd=8+i*.12,a=len/2,b=wd/2,d=2;
  const s=new T.Shape();s.moveTo(-b*.75,-a);s.quadraticCurveTo(-b,-a,-b,-a+3);s.lineTo(-b,a*.4);s.quadraticCurveTo(-b*.95,a*.85,0,a+5);s.quadraticCurveTo(b*.95,a*.85,b,a*.4);s.lineTo(b,-a+3);s.quadraticCurveTo(b,-a,b*.75,-a);
  const e=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:20});e.rotateX(Math.PI/2);
  const slab=(c,y,t,w,l)=>add(g,e,c,0,y,0).scale.set(w,t,l);
- slab(col,2.6,2,1,1);slab(0x8f2226,.7,.8,.98,.99);slab(0xf4f4f0,2.9,.3,1.03,1.01);
+ slab(col,2.6,2,1,1);slab(LOOK[i][1],.7,.8,.98,.99);slab(0xf4f4f0,2.9,.3,1.03,1.01);
  for(let k=0;k<d;k++){const y=2.9+k*2.4,l=len*(.8-k*.04),z=-2,side=arch(col,l/2|0),W=M(0xeef0ec),front=z+l/2;
   add(g,new T.BoxGeometry(wd*.86,2.15,l),[side,side,W,W,W,side],0,y+1.07,z);
   box(g,wd,.25,l,0xf4f4f0,0,y+2.27,z);add(g,new T.CylinderGeometry(b,b,.25,28),0xf4f4f0,0,y+2.27,front);
@@ -120,10 +122,10 @@ function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len
  box(g,wd*.6,2,6,0xf4f4f0,0,top+1,roof/2-7);box(g,wd*.62,.8,6.1,0x26333d,0,top+1.3,roof/2-7);box(g,wd*.75,.25,7.5,0xf4f4f0,0,top+2.1,roof/2-7);
  crowd(g,-wd*.42,wd*.42,top,-roof/2,roof/2-11,80);
  for(const x of[-b*.6,b*.6]){ball(g,0xe8641e,x,top+.6,-len*.2,.7,.55,2.2);cyl(g,.12,5,0x222222,x*.5,top+4,roof/2-8);box(g,2,.12,.12,0x222222,x*.5,top+6,roof/2-8)}
- cyl(g,1,3,0x222a33,0,top+1.5,-len*.28);cyl(g,1.05,.6,0xc93c4a,0,top+2.4,-len*.28);cyl(g,.1,6,0xdddddd,0,top+3,roof/2);box(g,2.4,1.4,.08,0x0a7a47,1.3,top+5.2,roof/2);ball(g,0xfff3b0,0,3.6,a+3,.5,.5,.5);
- sign(g,name,wd*.95,0,top-.1,roof/2-2+b+.15,0,'#f4f4f0','#c01f2a');sign(g,'ঢাকা - '+D[dest][0]+' - ঢাকা',wd*.9,0,3.5,len*.4-2+b+.15,0,'#f4f4f0','#14315c');
+ cyl(g,1,3,0xf4f4f0,0,top+1.5,-len*.28);cyl(g,1.05,.8,LOOK[i][1],0,top+2.4,-len*.28);cyl(g,.1,6,0xdddddd,0,top+3,roof/2);box(g,2.4,1.4,.08,0x0a7a47,1.3,top+5.2,roof/2);ball(g,0xfff3b0,0,3.6,a+3,.5,.5,.5);
+ sign(g,name,wd*.95,0,top-.1,roof/2-2+b+.15,0,'#f4f4f0',LOOK[i][2]);sign(g,'ঢাকা - '+D[dest][0]+' - ঢাকা',wd*.9,0,3.5,len*.4-2+b+.15,0,'#f4f4f0','#14315c');
  sign(g,'লঞ্চ কিং',wd*.9,0,1.6,-a-.15,Math.PI,'#f4f4f0','#a3262c');
- for(const x of[-1,1])sign(g,'লঞ্চ কিং',len*.45,x*(b+.15),1.6,-len*.05,x*1.57,'#f4f4f0','#a3262c');
+ for(const x of[-1,1])sign(g,name,len*.4,x*(b+.15),2.3,-len*.08,x*1.57,'#f4f4f0',LOOK[i][2]);
  boatDetail(g,b,a,top);sc.add(g);return g}
 let MATS;
 function moored(g,px,pz,k,name){const col=[0xb5463a,0x2f8f6a,0x2d7fa8,0xb5463a,0x8a9296][k%5],len=30+k%3*4;box(g,len,2,9,[0x14315c,0x8f2226,0x1f6e6a][k%3],px,1.4,pz);
@@ -159,7 +161,7 @@ function ghat(n,x,z,i){const g=new T.Group();g.userData.ghat=1;g.position.set(x,
  for(let k=0;k<11;k++){const h=5+R()*(i?9:22),a=-52+k*10.4,c=['#d8c3a0','#b5654d','#9bb3b8','#e6e0d0','#c9a24a'][k%5],m=TXT['b'+c]||(TXT['b'+c]=winTex(c,3));m.userData.d.wrapT=T.RepeatWrapping;const bx=new T.BoxGeometry(8,h,8),uv=bx.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*(h/3|0));add(g,bx,[m,m,M(0x777770),M(c),m,m],-24-R()*14,1.5+h/2,a)}
  for(let k=0;k<34;k++)plant(x-10-R()*8,1.5,z-60+R()*120,i==6);for(let k=0;k<5;k++)village(x-44-R()*6,1.5,z-50+k*24);
  for(let k=0;k<30;k++)person(g,-8+R()*11,2.2,-22+R()*44);
- for(const a of[-49,-39,-29,29,39,49]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.setScalar(.62);p.userData.at=[x+21,z+a];npcShips.push(p);isles.push([x+21,z+a,5])}
+ for(const a of[-49,-39,-29,29,39,49]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.multiplyScalar(.62);p.userData.at=[x+21,z+a];npcShips.push(p);isles.push([x+21,z+a,5])}
  for(let k=0;k<4;k++){const b=box(g,2,.9,7,0x5a3a22,9+R()*4,.4,(k<2?-1:1)*(58+k*5));person(b,0,.3,0)}}
 const WAVE=`uniform float t,amp,spd;uniform vec4 boat;
 float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,vec2(-.04,.15))+t*1.9)+.18*sin(dot(p,vec2(.27,.21))+t*2.7));}
@@ -277,7 +279,7 @@ function build(){TXT={};trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.di
   land(x,z,r)}
  banks();
 
- for(let k=0;k<6;k++){const m=launch(null,k*3+1,L[k*3+1].n);m.scale.setScalar(.75);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
+ for(let k=0;k<6;k++){const m=launch(null,k*3+1,L[k*3+1].n);m.scale.multiplyScalar(.75);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
  me=launch(cols[P.col],P.cur,P.nm[P.cur]||L[P.cur].n);
  const a=[];for(let i=0;i<1400;i++){const x=R()*140-70,y=R()*60,z=R()*140-70;a.push(x,y,z,x+.3,y+2.2,z)}
  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(a,3));rainL=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xcfe0f0,transparent:true,opacity:.55}));rainL.frustumCulled=false;sc.add(rainL);

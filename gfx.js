@@ -262,3 +262,53 @@ fx2=function(fx,fz){old(fx,fz);if(!me)return;if(own!==sc)make();
     q.needsUpdate=true;m.material.opacity=v*.55;m.material.color.copy(spray.material.color)}
 };
 })();
+
+/* ===== প্রকৃতি: কাদা-বালু-পাথরের মাটি, ঘাস, ঝোপ, বাতাসে দোল ===== */
+(()=>{
+const TM={value:0};
+const soil=tex(512,512,q=>{q.fillStyle='#c4bcaa';q.fillRect(0,0,512,512);
+  const dab=(n,cols,r0,r1,al)=>{q.globalAlpha=al;for(let i=0;i<n;i++){q.fillStyle=cols[i%cols.length];q.beginPath();q.ellipse(R()*512,R()*512,r0+R()*r1,(r0+R()*r1)*.65,R()*3,0,7);q.fill()}q.globalAlpha=1};
+  dab(160,['#6e5c44','#8a7a5c','#e0d3b0'],12,34,.22); // কাদা ও বালুর ছোপ
+  dab(9000,['#5a4a36','#f1e6c8','#9b8a6a'],.6,1.4,.55); // বালুকণা
+  dab(420,['#77736b','#a8a398','#55514a'],1.6,3,.9)}); // ছোট পাথর
+soil.wrapS=soil.wrapT=T.RepeatWrapping;
+function shade(m,ground,sway){
+  if(!m||m.userData.nat)return;m.userData.nat=1;
+  m.onBeforeCompile=s=>{s.uniforms.soil={value:soil};s.uniforms.tm=TM;
+    s.vertexShader='uniform float tm;varying vec2 wxz;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec4 wp=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+      wp=instanceMatrix*wp;
+      #endif
+      wp=modelMatrix*wp;wxz=wp.xz;
+      ${sway?'float k=max(0.,wp.y-1.4)*.028;transformed.x+=sin(tm*1.7+wp.x*.13+wp.y*.4)*k;transformed.z+=sin(tm*1.2+wp.z*.11)*k*.7;':''}`);
+    if(ground)s.fragmentShader='uniform sampler2D soil;varying vec2 wxz;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 d=texture2D(soil,wxz*.045).rgb;float n=texture2D(soil,wxz*.0063).r;
+      diffuseColor.rgb*=mix(d*1.4,d*vec3(1.55,1.35,1.1),smoothstep(.62,.8,n));`)};
+  m.customProgramCacheKey=()=>'nat'+!!ground+!!sway;m.needsUpdate=true;
+}
+const oldFlora=flora;
+flora=function(){oldFlora();shade(shoreM,true,false);
+  sc.traverse(o=>{if(o.isInstancedMesh&&o.material.isMeshPhongMaterial)shade(o.material,false,true)})};
+
+// ঘাসের গোছা: কয়েকটি সরু বাঁকা পাতা
+const blade=[];for(let i=0;i<5;i++){const a=i*1.26,c=Math.cos(a),s=Math.sin(a),l=.35+i*.07;
+  blade.push(c*.1-s*.12,0,s*.1+c*.12, c*.1+s*.12,0,s*.1-c*.12, c*l,1-i*.08,s*l)}
+const tuft=new T.BufferGeometry();tuft.setAttribute('position',new T.Float32BufferAttribute(blade,3));tuft.computeVertexNormals();
+let own;const old=fx2;
+fx2=function(fx,fz){old(fx,fz);TM.value=performance.now()/1000;
+  if(own===sc)return;own=sc;const banks=[];
+  sc.children.forEach(o=>{if(!o.isInstancedMesh)return;const p=o.geometry.parameters||{};
+    if(p.radiusTop==.62){banks.push(o);shade(o.material,true,false)}
+    else if(p.radiusTop==.5||p.widthSegments==9)shade(o.material,false,true)});
+  const total=Q<2?1800:6000,mat=new T.MeshLambertMaterial({side:T.DoubleSide});shade(mat,false,true);
+  const m4=new T.Matrix4(),o=new T.Object3D(),col=new T.Color(),C_=[0x55722f,0x6d8a38,0x8a9448,0x3f5e2b];
+  // পাড়কে কয়েক ভাগে ভাগ করা হয়, যাতে পর্দার বাইরের ঘাস আঁকা না হয়
+  for(let a=0;a<banks.length;a++){const b=banks[a],per=Math.max(8,Math.round(total/b.count)),step=16;
+    for(let j=0;j<b.count;j+=step){const n=Math.min(step,b.count-j),g=tuft.clone(),im=new T.InstancedMesh(g,mat,n*per),box=new T.Box3();
+      for(let k=0;k<n*per;k++){b.getMatrixAt(j+(k/per|0),m4);const q=R()*6.283,r=Math.sqrt(R())*.6,h=R()<.07?2.6+R()*2:.8+R()*1.3;
+        o.position.set(Math.cos(q)*r,.5,Math.sin(q)*r).applyMatrix4(m4);box.expandByPoint(o.position);
+        o.rotation.y=R()*6;o.scale.set(h*.9,h,h*.9);o.updateMatrix();im.setMatrixAt(k,o.matrix);im.setColorAt(k,col.set(C_[R()*4|0]))}
+      g.boundingSphere=box.getBoundingSphere(new T.Sphere());g.boundingSphere.radius+=6;sc.add(im)}}
+};
+})();

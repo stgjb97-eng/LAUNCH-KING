@@ -329,7 +329,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
- stars.position.set(G.x,0,G.z);const la=G.h+(G.lyaw||0),lx=Math.sin(la),lz=Math.cos(la);lamp.position.set(G.x+lx*7,10,G.z+lz*7);lamp.target.position.set(G.x+lx*150,1,G.z+lz*150);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=3.4*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(19,92,28,1,true),new T.MeshBasicMaterial({color:0xffefb0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.rotation.y=G.lyaw||0;me.beam.visible=G.lk>.02;me.beam.material.opacity=.16*G.lk;
+ stars.position.set(G.x,0,G.z);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.15);aimLight();U.sl.value=G.lk;
  spin(t);
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  cull();
@@ -483,3 +483,17 @@ function draw(remodel){const l=L[sel],own=P.own.includes(sel);q('sm').textConten
 q('sx').onclick=()=>$('back').click();
 $('bg').onclick=()=>{show('gar');if(!ren)init();sel=P.cur;draw(1);if(!on){on=1;loop()}};
 })();
+
+let SL=null;
+function aimLight(){if(!SL||SL.sc!==sc){const mat=o=>new T.MeshBasicMaterial(Object.assign({color:0xfff0bd,transparent:true,depthWrite:false,blending:T.AdditiveBlending},o));
+ const cg=new T.ConeGeometry(1,1,20,1,true);cg.translate(0,-.5,0);cg.rotateX(-Math.PI/2);
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(.6,'#fff9');gr.addColorStop(1,'#fff0');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ const pg=new T.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);
+ SL={sc,beam:new T.Mesh(cg,mat({side:T.DoubleSide})),spot:new T.Mesh(pg,mat({map:new T.CanvasTexture(c)}))};sc.add(SL.beam,SL.spot)}
+ const a=G.h+(G.lyaw||0),d=G.ld||110,dx=Math.sin(a),dz=Math.cos(a),on=G.lk>.02;
+ SL.beam.visible=SL.spot.visible=on;lamp.intensity=3.4*G.lk;
+ lamp.position.set(G.x+Math.sin(G.h)*8,14,G.z+Math.cos(G.h)*8);lamp.target.position.set(G.x+dx*d,0,G.z+dz*d);
+ if(!on)return;
+ SL.beam.position.copy(lamp.position);SL.beam.lookAt(lamp.target.position);const len=lamp.position.distanceTo(lamp.target.position),w=5+d*.08;
+ SL.beam.scale.set(w,w*.5,len);SL.beam.material.opacity=.13*G.lk;
+ SL.spot.position.set(G.x+dx*d,1.2,G.z+dz*d);SL.spot.rotation.y=a;SL.spot.scale.set(w*2.4,1,w*3.6);SL.spot.material.opacity=.6*G.lk}

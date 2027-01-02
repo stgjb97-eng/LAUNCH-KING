@@ -137,13 +137,16 @@ window.LKPBR=()=>({mats:cache.size,env:!!env,q:Q});
 })();
 
 ;(()=>{ // searchlight dial, boats that give way, trip notices
-const dial=document.createElement('canvas');dial.width=dial.height=120;dial.style.cssText='position:absolute;z-index:13;width:84px;height:84px;touch-action:none;left:calc(min(38vh,38vw) + 24px);bottom:10px;display:none';
+const dial=document.createElement('canvas');dial.width=dial.height=120;dial.setAttribute('aria-label','সার্চলাইট');dial.style.cssText='position:absolute;z-index:13;width:104px;height:104px;touch-action:none;right:265px;bottom:48px;display:none';
 const note=document.createElement('div');note.style.cssText='position:absolute;z-index:14;left:50%;top:104px;transform:translateX(-50%);max-width:70vw;background:#0d141de6;border-left:4px solid #38e1c6;border-radius:10px;padding:8px 14px;font-size:13px;pointer-events:none;display:none;text-align:center';
 $('game').append(dial,note);
-const aim=e=>{const r=dial.getBoundingClientRect();G.lyaw=-Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))};
+const aim=e=>{const r=dial.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<6)return;G.lyaw=-Math.atan2(x,-y);G.ld=35+165*Math.min(1,Math.hypot(x,y)/(r.width*.42))};
 dial.onpointerdown=e=>{e.preventDefault();e.stopPropagation();dial.setPointerCapture(e.pointerId);aim(e)};dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))aim(e)};
-function draw(){const x=dial.getContext('2d'),a=G.lyaw||0;x.clearRect(0,0,120,120);x.fillStyle='#0b1118cc';x.strokeStyle='#e9b83e';x.lineWidth=4;x.beginPath();x.arc(60,60,56,0,7);x.fill();x.stroke();
- const px=60-Math.sin(a)*42,py=60-Math.cos(a)*42;x.strokeStyle='#fff3b088';x.lineWidth=10;x.beginPath();x.moveTo(60,60);x.lineTo(px,py);x.stroke();x.fillStyle='#fff3b0';x.beginPath();x.arc(px,py,10,0,7);x.fill();x.fillStyle='#c4183c';x.fillRect(53,46,14,28)}
+function draw(){const x=dial.getContext('2d'),a=G.lyaw||0,r=8+((G.ld||110)-35)/165*42,px=60-Math.sin(a)*r,py=60-Math.cos(a)*r;x.clearRect(0,0,120,120);
+ x.fillStyle='#0b1118aa';x.strokeStyle='#e9b83e';x.lineWidth=3;x.beginPath();x.arc(60,60,57,0,7);x.fill();x.stroke();
+ x.fillStyle='#fff3b055';x.beginPath();x.moveTo(60,60);x.lineTo(px-Math.cos(a)*11,py+Math.sin(a)*11);x.lineTo(px+Math.cos(a)*11,py-Math.sin(a)*11);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.moveTo(60,46);x.lineTo(68,58);x.lineTo(68,76);x.lineTo(52,76);x.lineTo(52,58);x.fill();x.fillStyle='#c4183c';x.fillRect(54,62,12,14);
+ x.fillStyle='#fff3b0';x.beginPath();x.arc(px,py,10,0,7);x.fill()}
 let timer=0;const say=(t,bad)=>{note.textContent=t;note.style.borderColor=bad?'#ff3b55':'#38e1c6';note.style.display='block';clearTimeout(timer);timer=setTimeout(()=>note.style.display='none',3500)};
 let boats=[],trip=null,flag={},last=0;
 function spawn(b,first){const d=first?60+Math.random()*260:240+Math.random()*120,s=(Math.random()-.5)*90,fx=Math.sin(G.h),fz=Math.cos(G.h);b.position.set(G.x+fx*d+fz*s,.5,G.z+fz*d-fx*s);b.rotation.y=Math.random()*6}

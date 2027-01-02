@@ -74,3 +74,35 @@ $('go').addEventListener('click',()=>{if(!G)return;panel.hidden=quit.hidden=true
 addEventListener('popstate',()=>{if(G){arm();back()}});
 setInterval(()=>{if(G&&rnd&&!G.pause&&G.t>next)roll()},1000);
 })();
+
+;(()=>{ // studio: launch colours, searchlight controls, engine + water sound
+let X={body:null,roof:null,win:null,on:1,col:0,br:1,spd:1};try{Object.assign(X,JSON.parse(localStorage.lkx||'{}'))}catch(e){}
+window.LKX=X;const keep=()=>{try{localStorage.lkx=JSON.stringify(X)}catch(e){}};
+const white=[0xf4f4f0,0xeef0ec];
+function paint(g){g.traverse(o=>{if(!o.isMesh)return;if(!o.userData.om)o.userData.om=o.material;const p=o.geometry.parameters||{},roof=p.height==.25;
+ const f=m=>{if(!m.color||m.transparent)return m;let c=null;if(m.map&&Array.isArray(o.userData.om))c=X.win;else if(!m.map&&white.includes(m.color.getHex()))c=roof?X.roof:X.body;
+  if(c==null)return m;const n=m.clone();n.color.set(c);return n};
+ o.material=Array.isArray(o.userData.om)?o.userData.om.map(f):f(o.userData.om)})}
+let seen=null;
+const box_=document.createElement('div');box_.hidden=true;box_.style.cssText='position:absolute;z-index:15;left:8px;bottom:8px;width:min(300px,60vw);max-height:75%;overflow:auto;background:#0d141df2;border:1px solid #e9b93e;border-radius:12px;padding:10px;font-size:12px';
+const btn=document.createElement('button');btn.textContent='STUDIO';btn.className='h';btn.style.cssText='left:8px;top:170px;z-index:14;font-size:11px;font-weight:800';$('game').append(btn,box_);
+const C=['#f4f4f0','#1457b8','#15803d','#c1121f','#f4b62c','#6b3fa0','#17233f','#e8743b'],L_=['#fff0c0','#9fd4ff','#ff5a5a','#6dff9a','#d58bff'];
+function render(){box_.innerHTML='';const row=(t)=>{const d=document.createElement('div');d.style.cssText='margin:6px 0;display:flex;gap:5px;flex-wrap:wrap;align-items:center';d.append(t);box_.append(d);return d};
+ const btnIn=(d,t,fn,bg)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='min-width:30px;min-height:30px;padding:4px 8px;border:1px solid #fff6'+(bg?';border-radius:50%;background:'+bg:'');b.onclick=()=>{fn();keep();if(me)paint(me);render()};d.append(b)};
+ for(const[k,t]of[['body','বডি'],['roof','ছাদ/ডেক'],['win','জানালা']]){const d=row(t);C.forEach(c=>btnIn(d,X[k]==c?'✓':' ',()=>X[k]=c,c))}
+ const n=row('নাম');btnIn(n,'বদলান',()=>{const v=prompt('লঞ্চের নাম',P.nm[P.cur]||L[P.cur].n);if(v){P.nm[P.cur]=v.slice(0,24);alert('পরের যাত্রায় নতুন নাম দেখা যাবে')}});
+ const l=row('সার্চলাইট');btnIn(l,X.on?'ON':'OFF',()=>X.on^=1);L_.forEach((c,i)=>btnIn(l,X.col==i?'✓':' ',()=>X.col=i,c));
+ for(const[k,t]of[['br','উজ্জ্বলতা'],['spd','ঘোরার গতি']]){const d=row(t),r=document.createElement('input');r.type='range';r.min=0;r.max=2.5;r.step=.1;r.value=X[k];r.oninput=()=>{X[k]=+r.value;keep()};d.append(r)}
+ const e=row('');btnIn(e,'Reset',()=>Object.assign(X,{body:null,roof:null,win:null,on:1,col:0,br:1,spd:1}));btnIn(e,'বন্ধ',()=>box_.hidden=true)}
+btn.onclick=()=>{box_.hidden=!box_.hidden;if(!box_.hidden)render()};
+X.lights=L_;
+// sound: engine hum and water wash follow the speed
+let A,eo,eg,wg;
+function audio(){if(A)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();eo=A.createOscillator();eo.type='sawtooth';const f=A.createBiquadFilter();f.frequency.value=180;eg=A.createGain();eg.gain.value=0;eo.connect(f);f.connect(eg);eg.connect(A.destination);eo.start();
+ const buf=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=buf;s.loop=true;const w=A.createBiquadFilter();w.frequency.value=600;wg=A.createGain();wg.gain.value=0;s.connect(w);w.connect(wg);wg.connect(A.destination);s.start()}
+addEventListener('pointerdown',()=>{audio();if(A&&A.state=='suspended')A.resume()});
+setInterval(()=>{const play=$('game').style.display=='block'&&typeof G=='object'&&G;
+ if(play&&me&&me!==seen){seen=me;paint(me)}
+ if(!A)return;const on=play&&!G.pause&&S.sound&&!document.hidden,v=on?Math.min(1,Math.abs(G.v)/18):0,k=S.soundVolume??.8,t=A.currentTime;
+ eo.frequency.setTargetAtTime(38+v*45,t,.3);eg.gain.setTargetAtTime(on?(.035+v*.05)*k:0,t,.2);wg.gain.setTargetAtTime(on?(.01+v*.09)*k:0,t,.3)},250);
+})();

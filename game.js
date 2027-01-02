@@ -313,8 +313,8 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  people=people.filter(q=>q.t<1.6||(sc.remove(q.m),0))}
 function spin(t){if(!me.spin||me.spin[0].l.parent!==sc){me.spin=[0,1].map(i=>{const l=new T.SpotLight(i?0x9fd4ff:0xfff0c0,0,190,.22,.6,1.2),cone=new T.ConeGeometry(9,90,20,1,true);cone.translate(0,-45,0);cone.rotateX(-Math.PI/2);
   const b=new T.Mesh(cone,new T.MeshBasicMaterial({color:l.color,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));sc.add(l,l.target,b);return{l,b}})}
- const on=G.lk||0,U=water.material.uniforms,a=t*1.1,y=me.position.y+13;U.spa.value=a;U.spk.value=on;
- me.spin.forEach((s,i)=>{const r=a+i*Math.PI,x=G.x+Math.sin(G.h)*(i?-7:7),z=G.z+Math.cos(G.h)*(i?-7:7);s.l.position.set(x,y,z);s.l.target.position.set(x+Math.sin(r)*70,0,z+Math.cos(r)*70);s.l.intensity=2.6*on;s.b.position.set(x,y,z);s.b.lookAt(s.l.target.position);s.b.visible=on>.02;s.b.material.opacity=.1*on})}
+ const X=window.LKX||{on:1,br:1,spd:1,col:0},on=X.on?(G.lk||0):0,U=water.material.uniforms,a=G.spa_=(G.spa_||0)+Math.min(.1,t-(G.spt||t))*1.1*X.spd;G.spt=t;const y=me.position.y+13;U.spa.value=a;U.spk.value=on*X.br;
+ me.spin.forEach((s,i)=>{const r=a+i*Math.PI,x=G.x+Math.sin(G.h)*(i?-7:7),z=G.z+Math.cos(G.h)*(i?-7:7);s.l.position.set(x,y,z);s.l.target.position.set(x+Math.sin(r)*70,0,z+Math.cos(r)*70);if(X.lights){s.l.color.set(X.lights[X.col]);s.b.material.color.set(X.lights[X.col])}s.l.intensity=2.6*on*X.br;s.b.position.set(x,y,z);s.b.lookAt(s.l.target.position);s.b.visible=on>.02;s.b.material.opacity=.1*on*X.br})}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[70,28,0,14],[-62,20,0,0],[72,15,Math.PI/2,0],[12,135,0,45],[-6,17,0,40],[-19,12,0,90],[-25,15,Math.PI,70]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);

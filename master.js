@@ -185,7 +185,7 @@ let cur=null,total=1;
 setInterval(()=>{if(!G||!document.body.classList.contains('play'))return;
  const left=remain()/PER_KM;if(cur!==G){cur=G;total=Math.max(left,.1)}
  const done=Math.max(0,total-left),s=trip.children;
- s[0].textContent='Going to  '+(G.pax|0)+' / '+L[P.cur].c+' aboard';s[1].textContent=D[dest][0];
+ s[0].textContent='Going to  '+'';s[1].textContent=D[dest][0];
  s[2].firstChild.style.width=Math.min(100,done/total*100)+'%';s[3].textContent=done.toFixed(1)+' km covered';s[4].textContent=Math.round(left)+' km left';
  const m=(540+Math.floor(G.t))%1440;
  clk.innerHTML=`<span>${G.lt&&G.vn==1||night?'🌙':'☀️'}</span><span>${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</span><b>${tk(P.cash)}</b>`;

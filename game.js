@@ -106,7 +106,8 @@ const LOOK=[[B,RD,'#12338c',0,1.2],[GR,RD,'#0f6b2c',0,1.1],[NV,RD,'#c1121f',0,.9
 function launch(col,i,name){const f=FLEET[i],k=LOOK[i],g=launch0(col==null||col===cols[0]?k[0]:col,i,name),len=44+i*.8,wd=8+i*.12,b=wd/2;
  for(const e of[-1,1]){if(k[3])for(let n=0;n<6;n++)box(g,.1,.25+Math.sin(n/5*Math.PI*.8)*1.5,1,k[3],e*(b+.08),2.5+Math.sin(n/5*Math.PI*.8)*.7,len*.08+n);
   sign(g,f[1]+' • '+f[2],11,e*(b+.2),3.9,-4,e*1.57,'#f4f4f0',k[2])}
- g.scale.setScalar(k[4]);return g}
+ const rc=[0x2f8f5a,0x2a7fd0,0xe8743b,0xf4f4f0,0xb5463a,0x7fc4e8,0x6fae4a][i%7];g.traverse(o=>{if(o.isMesh&&(o.geometry.parameters||{}).height==.25)o.material=M(rc)});
+ g.scale.setScalar(.88+i*.022);return g}
 function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=44+i*.8,wd=8+i*.12,a=len/2,b=wd/2,d=2;
  const s=new T.Shape();s.moveTo(-b*.75,-a);s.quadraticCurveTo(-b,-a,-b,-a+3);s.lineTo(-b,a*.4);s.quadraticCurveTo(-b*.95,a*.85,0,a+5);s.quadraticCurveTo(b*.95,a*.85,b,a*.4);s.lineTo(b,-a+3);s.quadraticCurveTo(b,-a,b*.75,-a);
  const e=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:20});e.rotateX(Math.PI/2);
@@ -300,7 +301,7 @@ $('go').onclick=()=>{if(P.fuel<30||P.hp<20)return say('আগে মেরাম
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 function bump(d){if(G.hit>0)return;G.hit=2;G.boom=1;P.hp-=d*(roof?1.5:1);G.v*=-.3;tone(60,.4,.3)}
 // launches berth nose-first, straight into the gap at the ghat
-const berthX=p=>W3[p][0]+7+(28+P.cur*.4)*LOOK[P.cur][4];
+const berthX=p=>W3[p][0]+7+(28+P.cur*.4)*(.88+P.cur*.022);
 function docking(dt){const d=G.dock,x=berthX(dest+1),z=W3[dest+1][1];
  // first line up in front of the berth, then go straight in
  const tx=d.in?x:x+45,ex=tx-G.x,ez=z-G.z,l=Math.hypot(ex,ez),want=d.in?-Math.PI/2:Math.atan2(ex,ez),turn=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));
@@ -314,8 +315,8 @@ function step(dt){if(!G.berthed){G.berthed=1;G.x=berthX(origin);G.z=W3[origin][1
   if(G.ap){autoPilot(dt,dx,dz,dist);if(Math.sin(G.h)<-.9&&G.x-W3[origin][0]<90&&Math.abs(G.z-W3[origin][1])<30){G.g=5;G.r=0}ui()}
   else if(grab==null)G.r*=1-dt*.5;
   const t=(P.fuel>0?GV[G.g]:0)*(l.v+P.up)*2;G.v+=(t-G.v)*dt*(G.g==3?.9:.5);
-  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));G.x+=Math.sin(G.h)*G.v*.55*dt;G.z+=Math.cos(G.h)*G.v*.55*dt;
-  P.fuel=Math.max(0,P.fuel-Math.abs(G.v)*dt*.01);
+  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));const vk=Math.min(Math.hypot(p[0]-G.x,p[1]-G.z),Math.hypot(W3[origin][0]-G.x,W3[origin][1]-G.z))<250?.55:.2;G.x+=Math.sin(G.h)*G.v*vk*dt;G.z+=Math.cos(G.h)*G.v*vk*dt;
+  P.fuel=Math.max(0,P.fuel-vk/3*Math.abs(G.v)*dt*.01);
   const fx=Math.sin(G.h),fz=Math.cos(G.h);
   for(const q of[14,0,-13]){const a=G.x+fx*q,b=G.z+fz*q;
    for(const w of W3)if(a-w[0]<7&&a-w[0]>-50&&Math.abs(b-w[1])<60){const push=7-(a-w[0]);G.x+=Math.min(push,1);if(Math.abs(G.v)>5)bump(8)}
@@ -502,3 +503,6 @@ function aimLight(){if(!SL||SL.sc!==sc){const mat=o=>new T.MeshBasicMaterial(Obj
  SL.beam.position.copy(lamp.position);SL.beam.lookAt(lamp.target.position);const len=lamp.position.distanceTo(lamp.target.position),w=5+d*.08;
  SL.beam.scale.set(w,w*.5,len);SL.beam.material.opacity=.13*G.lk;
  SL.spot.position.set(G.x+dx*d,1.2,G.z+dz*d);SL.spot.rotation.y=a;SL.spot.scale.set(w*2.4,1,w*3.6);SL.spot.material.opacity=.6*G.lk}
+
+;(()=>{const o=[7,16,15,11,14,19,17,12,10,13,18,5,2,1,9,0,4,6,3,8];for(const a of [FLEET,LOOK]){const c=a.slice();o.forEach((j,i)=>a[i]=c[j])}
+const n=L.map(l=>l.n);o.forEach((j,i)=>L[i].n=n[j])})();

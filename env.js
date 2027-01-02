@@ -216,3 +216,37 @@ setInterval(()=>{
   set(AU.wind.g.gain,(w==4?.35:w==5?.2:.05)+sp*.05);set(AU.rain.g.gain,w==1?.08:w==4?.14:w==5?.2:0);
   if(t>chirpAt){chirpAt=t+(G.vn==1?1.2+Math.random()*2:4+Math.random()*9);if(w==0||w==3||w==2)chirp(G.vn==1)}
 },200);
+
+/* ===== ৮. অটো পাইলট: চর, ঘাট ও বাঁধা নৌকা এড়িয়ে নদীপথ খুঁজে চলে ===== */
+const AP_CELL=12,AP_X=-1500,AP_Z=-600,AP_W=380,AP_H=420;
+function apPath(){
+  const cost=new Float32Array(AP_W*AP_H),rt=activeRoute,line=[[14,0],...rt.map(n=>N[n])];
+  const stamp=(x0,x1,z0,z1,fn)=>{for(let j=Math.max(0,(z0-AP_Z)/AP_CELL|0);j<=Math.min(AP_H-1,(z1-AP_Z)/AP_CELL|0);j++)for(let i=Math.max(0,(x0-AP_X)/AP_CELL|0);i<=Math.min(AP_W-1,(x1-AP_X)/AP_CELL|0);i++){const c=fn(AP_X+i*AP_CELL,AP_Z+j*AP_CELL);if(c>cost[j*AP_W+i])cost[j*AP_W+i]=c}};
+  for(const[x,z,r]of isles){const R2=r+30;stamp(x-R2,x+R2,z-R2,z+R2,(a,b)=>{const d=Math.hypot(a-x,b-z);return d<r+13?60:d<R2?(R2-d)/10:0})}
+  W3.forEach(([x,z],i)=>{stamp(x-75,x+40,z-90,z+90,(a,b)=>{const ex=Math.max(x-52-a,0,a-x-(i==dest+1?6:16)),ez=Math.max(Math.abs(b-z)-(i==dest+1?45:64),0),d=Math.hypot(ex,ez);return d<6?60:d<24?(24-d)/9:0})});
+  for(let k=0;k<traffic.length;k++){const o=traffic[k];stamp(o.cx-80,o.cx+80,o.cz-65,o.cz+65,(a,b)=>Math.hypot((a-o.cx)/75,(b-o.cz)/60)<1?3:0)}
+  const cell=(x,z)=>cl(Math.round((z-AP_Z)/AP_CELL),0,AP_H-1)*AP_W+cl(Math.round((x-AP_X)/AP_CELL),0,AP_W-1),w=W3[dest+1],
+    start=cell(G.x,G.z),goal=cell(w[0]+14,w[1]-150),gx=goal%AP_W,gz=goal/AP_W|0,g=new Float64Array(AP_W*AP_H).fill(1e9),seen=new Uint8Array(AP_W*AP_H),from=new Int32Array(AP_W*AP_H).fill(-1),off=new Float32Array(AP_W*AP_H).fill(-1),heap=[];
+  // মূল নদীপথ থেকে দূরে গেলে খরচ বাড়ে
+  const away=c=>{if(off[c]<0){const x=AP_X+c%AP_W*AP_CELL,z=AP_Z+(c/AP_W|0)*AP_CELL;let m=1e9;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}off[c]=Math.max(0,m-80)/60}return off[c]};
+  const push=(f,c)=>{let i=heap.length;heap.push([f,c]);while(i){const p=(i-1)>>1;if(heap[p][0]<=f)break;heap[i]=heap[p];i=p}heap[i]=[f,c]};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){let i=0;for(;;){let k=2*i+1;if(k>=heap.length)break;if(k+1<heap.length&&heap[k+1][0]<heap[k][0])k++;if(heap[k][0]>=last[0])break;heap[i]=heap[k];i=k}heap[i]=last}return top[1]};
+  g[start]=0;push(0,start);
+  while(heap.length){const c=pop();if(c==goal)break;if(seen[c])continue;seen[c]=1;const x=c%AP_W,z=c/AP_W|0;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const i=x+dx,j=z+dz;if((!dx&&!dz)||i<0||j<0||i>=AP_W||j>=AP_H)continue;const n=j*AP_W+i,v=g[c]+(dx&&dz?1.414:1)*(1+cost[n]+away(n));if(v<g[n]){g[n]=v;from[n]=c;push(v+Math.hypot(i-gx,j-gz),n)}}}
+  const path=[];for(let c=goal;c>=0;c=from[c])path.push([AP_X+c%AP_W*AP_CELL,AP_Z+(c/AP_W|0)*AP_CELL]);path.reverse();
+  for(let z=w[1]-138;z<=w[1]+6;z+=12)path.push([w[0]+14,z]); // ঘাটের পাশ দিয়ে সোজা লেন
+  return path}
+function autoPilot(dt,dx,dz,dist){
+  // নতুন করে অটো চালু হলে বা পথ থেকে অনেক সরে গেলে আবার পথ হিসাব হয়
+  if(!G.path||G.t-G.apT>1){G.path=apPath();G.pi=0}G.apT=G.t;
+  const P_=G.path;let best=1e9;for(let i=Math.max(0,G.pi-3);i<Math.min(P_.length,G.pi+25);i++){const d=Math.hypot(P_[i][0]-G.x,P_[i][1]-G.z);if(d<best){best=d;G.pi=i}}
+  if(best>90){G.path=null;return}
+  const rt=activeRoute;G.wp=G.wp||1;while(G.wp<rt.length&&Math.hypot(N[rt[G.wp]][0]-G.x,N[rt[G.wp]][1]-G.z)<220)G.wp++;
+  const final_=dist<110&&dz>-25&&Math.abs(dx)<16;
+  let tx,tz;if(final_){tx=dx*2.2;tz=Math.max(dz,32)}else{const t=P_[Math.min(P_.length-1,G.pi+4)];tx=t[0]-G.x;tz=t[1]-G.z}
+  let want=Math.atan2(tx,tz);
+  if(!final_){ // চলন্ত লঞ্চ সামনে পড়লে পাশ কাটানো
+    const fx=Math.sin(G.h),fz=Math.cos(G.h);for(const o of traffic){const ox=o.m.position.x-G.x,oz=o.m.position.z-G.z,ahead=ox*fx+oz*fz,side=ox*fz-oz*fx;if(ahead>-8&&ahead<70&&Math.abs(side)<28)want+=(side>0?-1:1)*(1-ahead/80)}}
+  const e=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));G.r+=(cl(-e*2.5,-1,1)-G.r)*Math.min(1,dt*4);
+  G.g=!final_?(Math.abs(e)>.7?2:Math.abs(e)>.3?1:0):dist>110?1:Math.abs(dz)>8?2:Math.abs(dx)<9?3:2}

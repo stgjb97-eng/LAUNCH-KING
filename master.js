@@ -98,7 +98,7 @@ function draw(){
   [...q('dst').children].forEach((b,i)=>{
     const r=routeFor(origin,i+1);
     b.innerHTML='<b>'+D[i][0]+'</b><small>'+(r.length&&origin!==i+1
-      ?'up to '+tk(fare(i))+'<br>'+(rlen(i)||D[i][1]).toFixed(0)+' km':'রুট নেই')+'</small>';
+      ?'up to '+tk(fare(i))+'<br>'+(rlen(i)||D[i][1]*KM_BOOST).toFixed(0)+' km':'রুট নেই')+'</small>';
   });
   watch();
 }
@@ -183,7 +183,7 @@ hb.onclick=e=>{if(own&&S.sound){if(snd)snd.pause();snd=new Audio(own);snd.volume
 
 let cur=null,total=1;
 setInterval(()=>{if(!G||!document.body.classList.contains('play'))return;
- const left=remain()/13;if(cur!==G){cur=G;total=Math.max(left,.1)}
+ const left=remain()/PER_KM;if(cur!==G){cur=G;total=Math.max(left,.1)}
  const done=Math.max(0,total-left),s=trip.children;
  s[0].textContent='Going to  '+(G.pax|0)+' / '+L[P.cur].c+' aboard';s[1].textContent=D[dest][0];
  s[2].firstChild.style.width=Math.min(100,done/total*100)+'%';s[3].textContent=done.toFixed(1)+' km covered';s[4].textContent=Math.round(left)+' km left';

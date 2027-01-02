@@ -239,17 +239,17 @@ const dot=tex(64,64,q=>{const g=q.createRadialGradient(32,32,2,32,32,31);g.addCo
 const sprite=(o,w,h)=>{const m=new T.Sprite(new T.SpriteMaterial(Object.assign({map:dot,transparent:true,depthWrite:false},o)));m.scale.set(w,h,1);sc.add(m);return m};
 let RT,trail=[],trT=0;const mirror=new T.PerspectiveCamera(),clipY=new T.Plane(new T.Vector3(0,1,0),-.4),SZ=new T.Vector2();
 let reflectFrame=0;
-function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);const mobile=MOBILE;U.rk.value=(!mobile&&Q>=2)?1:0;if(mobile||Q<2)return;const scale=(mobile ? (Q==1?.22:.32) : .5),w=Math.max(256,Math.floor(SZ.x*scale)),h=Math.max(160,Math.floor(SZ.y*scale));
+let rfN=0;function reflect(){const U=water.material.uniforms;ren.getDrawingBufferSize(SZ);U.res.value.copy(SZ);const mobile=MOBILE;U.rk.value=Q>=2?1:0;if(Q<2)return;if(mobile&&Q==2&&RT&&(rfN^=1)){U.refl.value=RT.texture;return}const scale=mobile?(Q==2?.3:.45):.5,w=Math.max(256,Math.floor(SZ.x*scale)),h=Math.max(160,Math.floor(SZ.y*scale));
  if(!RT)RT=new T.WebGLRenderTarget(w,h);else if(RT.width!=w||RT.height!=h)RT.setSize(w,h);
  mirror.copy(cam);mirror.position.y=-cam.position.y;const k=G.cam==2?50:8,fx=Math.sin(G.ch+orb),fz=Math.cos(G.ch+orb);mirror.lookAt(G.x+fx*k,-(G.cam==2?7:3),G.z+fz*k);
- water.visible=false;ren.clippingPlanes=[clipY];ren.setRenderTarget(RT);ren.render(sc,mirror);ren.setRenderTarget(null);ren.clippingPlanes=[];water.visible=true;U.refl.value=RT.texture}
+ water.visible=false;ren.clippingPlanes=[clipY];ren.shadowMap.autoUpdate=false;ren.setRenderTarget(RT);ren.render(sc,mirror);ren.setRenderTarget(null);ren.clippingPlanes=[];ren.shadowMap.autoUpdate=true;water.visible=true;U.refl.value=RT.texture}
 function wakeTrail(fx,fz){const U=water.material.uniforms,p=new T.Vector2(G.x-fx*14,G.z-fz*14);if(!trail.length||G.t<trT-1)trail=Array.from({length:20},()=>p.clone());if(Math.abs(G.t-trT)>.28){trT=G.t;trail.unshift(p.clone());trail.length=20}
  U.trail.value.forEach((v,i)=>v.copy(i?trail[i]:p))}
 function fx2(fx,fz){wakeTrail(fx,fz);lod();const hi=G.vt2;sunL.target.position.set(G.x,0,G.z);sunL.position.set(G.x+(G.vn==3?180:hi?-180:-100),hi?55:150,G.z+80);const n=G.vn==1,storm=G.vw==4;
  for(const c of clouds){c.m.position.set(G.x+c.x,c.y,G.z+c.z)}moon.position.set(G.x-300,190,G.z+500);
- if(puffs.length<12&&G.t-(G.fxT||0)>.22){G.fxT=G.t;const smoke=R()<.5,len=30+P.cur*.6,top=2.9+(L[P.cur].d+1)*2.4+4,d=smoke?-len*.25:len/2+2,m=sprite({color:smoke?0x777777:0xffffff,opacity:.6},2,2);
+ if(puffs.length<[8,14,22,32][Q]&&G.t-(G.fxT||0)>[.3,.2,.14,.1][Q]){G.fxT=G.t;const smoke=R()<.5,len=30+P.cur*.6,top=2.9+(L[P.cur].d+1)*2.4+4,d=smoke?-len*.25:len/2+2,m=sprite({color:smoke?0x777777:0xffffff,opacity:.6},2,2);
   m.position.set(G.x+fx*d+(smoke?0:(R()-.5)*8),smoke?top:1,G.z+fz*d);if(smoke||Math.abs(G.v)>4)puffs.push({m,up:smoke?.12:.04,t:1});else sc.remove(m)}
- puffs=puffs.filter(p=>{p.t-=.018;p.m.position.y+=p.up;p.m.scale.multiplyScalar(1.025);p.m.material.opacity=p.t*.5;if(p.t>0)return 1;sc.remove(p.m);p.m.material.dispose();return 0});
+ puffs=puffs.filter(p=>{p.t-=.018;p.m.position.y+=p.up;p.m.position.x+=G.vw==4?.22:.04;p.m.scale.multiplyScalar(1.025);p.m.material.opacity=p.t*.5;if(p.t>0)return 1;sc.remove(p.m);p.m.material.dispose();return 0});
  if(storm){if(R()<.006){bolt=8;tone(45,1.2,.25)}hemi.intensity=bolt>0?(bolt--%3?2.2:.4):n?.25:.45}}
 function build(){trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m.map)m.map.dispose()});bank={};clouds=[];puffs=[];ren.setPixelRatio(Math.min(devicePixelRatio,PR[Q]));sc=new T.Scene();cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,1,1600);people=[];wake=[];traffic=[];isles=[];WIN=[];
  hemi=new T.HemisphereLight(0xe0f0ff,0x4a5535,.75);sunL=new T.DirectionalLight(0xffdfa8,.9);sunL.position.set(-100,90,60);lamp=new T.SpotLight(0xffe6a0,0,210,Math.PI/5,0.55,1.4);lamp.castShadow=false;sc.add(hemi,sunL,lamp,lamp.target);chunks={};
@@ -304,7 +304,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
- if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){let y=q.getY(i)-1.4;if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+2.2)}q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
+ if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){const st=G.vw==4,len=st?3.4:G.vw==5?2.8:2;let y=q.getY(i)-(st?2.4:G.vw==5?1.9:1.3);if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+len);q.setX(i+1,q.getX(i)+(st?1.1:.25)+(st?.3*Math.sin(performance.now()/700):0))}rainL.geometry.setDrawRange(0,Math.floor(q.count*[.35,.55,.8,1][Q]/2)*2);q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
  const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm,G.z-Math.cos(G.ch+orb+side)*bk*zm*Math.cos(orbV)),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);if(G.intro){const k=(performance.now()-G.intro)/6000;if(k>=1)G.intro=0;else{const s=k*k*(3-2*k),o=(1-s)*2.4,d=230-170*s;cam.position.set(G.x+Math.sin(G.h+Math.PI+o)*d,130-100*s,G.z+Math.cos(G.h+Math.PI+o)*d);cam.lookAt(G.x,5,G.z-60*(1-s))}}shade();fx2(fx,fz);reflect();ren.render(sc,cam)}
 let shT=0,grade='';
 function shade(){const n=G.vn,f=!Q?'none':n==1?'contrast(1.08) saturate(1.05) brightness(1.04)':n>=2?'contrast(1.1) saturate(1.22) sepia(.12)':`contrast(${1.04+Q*.025}) saturate(${1.05+Q*.05})`;

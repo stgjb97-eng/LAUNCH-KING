@@ -169,8 +169,9 @@ function make(){
     }
     for(let s=400;s<len-300;s+=260){p=on(s+R()*90,side*(430+R()*90));0&&put(hill,p,370,[p[0],0,p[1],110+R()*70,35+R()*35,100,R()*6])}
   }
-  for(const f of[.2,.6]){
-    const s=len*f;let p=on(s,0);const y=p[2];deck.push([p[0],32,p[1],330,2.4,11,y]);
+  for(const f of[.2]){
+    const s=len*f;let p=on(s,0);const y=p[2];window.BR={x:p[0],z:p[1],y,sc};
+    for(let w=-160;w<=160;w+=8)for(const e of[-5.3,5.3]){const X=p[0]+Math.cos(y)*w+Math.sin(y)*e,Z=p[1]-Math.sin(y)*w+Math.cos(y)*e;pier.push([X,34,Z,.25,1.8,.25,y]);if(!(w%40))pier.push([X,37,Z,.3,8,.3,y])}deck.push([p[0],32,p[1],330,2.4,11,y]);
     for(const e of[-5,5]){p=on(s+e,0);deck.push([p[0],34,p[1],330,1.2,.5,y])}
     for(const off of[-145,-95,-50,50,95,145]){p=on(s,off);pier.push([p[0],15.5,p[1],7,32,7,y]);isles.push([p[0],p[1],5])}
     for(const off of[-50,50]){p=on(s,off);pier.push([p[0],48,p[1],3,32,3,y])}
@@ -325,6 +326,7 @@ function city(){
   const clear=(x,z)=>(x<-62||z<-250||x>230&&z<150)&&!(x>-62&&x<230&&z>-250)&&(x<0||activeRoute.every(n=>Math.hypot(N[n][0]-x,N[n][1]-z)>240));
   for(let x=-850;x<=620;x+=19)for(let z=-850;z<=620;z+=19){
     const px=cx+x+R()*3,pz=cz+z+R()*3;if(!clear(x,z)||(x<0&&z>480&&R()<.6))continue;
+    put(px,pz,21,1.6,21,0x57544e);
     if((Math.round((x+850)/19))%5==0||(Math.round((z+850)/19))%6==0)continue; // রাস্তা
     const far=Math.hypot(x,z),h=far<160?7+R()*14:far<450?10+R()*26:14+R()*(R()<.12?80:30);
     put(px,pz,12+R()*5,h,12+R()*5,C_[R()*8|0]);
@@ -332,12 +334,9 @@ function city(){
   }
   const box=new T.BoxGeometry(1,1,1),mat=new T.MeshLambertMaterial({map:win});
   for(const a of cells.values()){const m=new T.InstancedMesh(box.clone(),mat,a.length),b=new T.Box3(),p=new T.Vector3();
-    a.forEach((v,i)=>{o.position.set(v[0],v[3]/2+1.4,v[1]);o.scale.set(v[2],v[3],v[4]);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(v[5]));b.expandByPoint(p.set(v[0],v[3]/2,v[1]))});
+    a.forEach((v,i)=>{o.position.set(v[0],v[3]/2+(v[3]>2?1.4:0),v[1]);o.scale.set(v[2],v[3],v[4]);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(v[5]));b.expandByPoint(p.set(v[0],v[3]/2,v[1]))});
     m.geometry.boundingSphere=b.getBoundingSphere(new T.Sphere());m.geometry.boundingSphere.radius+=60;sc.add(m)}
-  // শহরের ভিত্তি-জমি, যাতে ভবনের নিচে পানি না থাকে
-  const land=new T.MeshLambertMaterial({color:0x6f6b63});
-  for(const[x0,x1,z0,z1]of[[-900,-48,-900,480],[-48,660,-900,-250],[230,660,-250,150]]){
-    const m=new T.Mesh(new T.BoxGeometry(x1-x0,3,z1-z0),land);m.position.set(cx+(x0+x1)/2,0,cz+(z0+z1)/2);m.userData.keep=1;sc.add(m)}
+
 }
 let own;const old=fx2;
 fx2=function(fx,fz){old(fx,fz);
@@ -373,9 +372,40 @@ let busy=false,pass=false;
 document.addEventListener('click',e=>{const b=e.target.closest('#go');if(!b||pass||P.fuel<30||P.hp<20)return;
   e.stopImmediatePropagation();if(busy)return;busy=true;ov.style.display='grid';
   setTimeout(()=>{pass=true;try{b.click()}finally{pass=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.style.display='none';busy=false}))}},60)},true);
-let prev=0,sum=0,n=0;
-(function watch(t){requestAnimationFrame(watch);const d=t-prev;prev=t;
-  if(typeof G!='object'||!G){sum=n=0;return}if(d>200)return;
-  sum+=d;if(++n<90)return;const avg=sum/n;sum=n=0;const r=ren.getPixelRatio(),max=Math.min(devicePixelRatio,PR[Q]);
-  if(avg>27&&r>.7)ren.setPixelRatio(Math.max(.7,r-.15));else if(avg<18&&r<max)ren.setPixelRatio(Math.min(max,r+.1))})(0);
+
+})();
+
+/* ===== সেতুর ওপর চলন্ত গাড়ি ও বাস ===== */
+(()=>{
+const side=(pts,w,bev)=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+  const g=new T.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3});g.translate(0,0,-w/2);return g};
+const wheel=new T.CylinderGeometry(.55,.55,.4,16).rotateX(Math.PI/2),rim=new T.CylinderGeometry(.3,.3,.44,10).rotateX(Math.PI/2),lamp=new T.BoxGeometry(.12,.22,.5);
+let own,parts,cars,last=0;
+function make(){own=window.BR.sc;
+  let env=null;me.traverse(o=>{if(!env&&o.isMesh&&o.material.envMap)env=o.material.envMap});
+  const M_=(c,m,r,x={})=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r,envMap:env},x));
+  cars=Array.from({length:Q<2?10:18},(_,i)=>({bus:i%5==4,lane:i%2?1:-1,w:R()*320-160,v:9+R()*6,c:[0xb5121b,0xe8e8e8,0x1c3f7c,0x2a2d31,0x9aa0a6,0x1e6b4a,0xd9981e][R()*7|0]}));
+  const car=side([[-3,.6],[3,.6],[3.1,1.3],[1.7,1.55],[.8,2.5],[-1.3,2.55],[-2.2,1.7],[-3,1.55]],2.3,.22),
+    glass=side([[1.45,1.65],[.75,2.35],[-1.2,2.38],[-1.85,1.7]],2.78,.03),
+    bus=side([[-5,.7],[5,.7],[5.1,3.3],[4.6,3.9],[-4.9,3.9]],2.5,.25),bg=side([[-4.5,2.2],[4.9,2.2],[4.9,3.25],[-4.5,3.25]],3.02,.03);
+  const paint=M_(0xffffff,.65,.25),gl=M_(0x0d1a24,.9,.06),tyre=M_(0x111111,0,.9),steel=M_(0xcfd4da,1,.25),
+    head=M_(0xffffff,0,.4,{emissive:0xfff2c0}),tail=M_(0x550000,0,.4,{emissive:0xff1a10});
+  const im=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;own.add(o);return o};
+  const nc=cars.filter(c=>!c.bus).length,nb=cars.length-nc,n=cars.length;
+  parts={body:im(car,paint,nc),glass:im(glass,gl,nc),bus:im(bus,paint,nb),bg:im(bg,gl,nb),wheel:im(wheel,tyre,n*4),rim:im(rim,steel,n*4),head:im(lamp,head,n*2),tail:im(lamp,tail,n*2)};
+  const col=new T.Color();let a=0,b=0;for(const c of cars)c.bus?parts.bus.setColorAt(b++,col.set(c.c)):parts.body.setColorAt(a++,col.set(c.c));
+}
+const base=new T.Object3D(),o=new T.Matrix4(),t=new T.Matrix4();
+const old=fx2;
+fx2=function(fx,fz){old(fx,fz);const B=window.BR;if(!B||B.sc!==sc||!me)return;if(own!==sc)make();
+  const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+  let a=0,b=0;cars.forEach((c,i)=>{c.w+=c.lane*c.v*dt;if(c.w>163)c.w=-163;if(c.w<-163)c.w=163;
+    const e=c.lane*2.6;base.position.set(B.x+Math.cos(B.y)*c.w+Math.sin(B.y)*e,33.2,B.z-Math.sin(B.y)*c.w+Math.cos(B.y)*e);
+    base.rotation.y=B.y+(c.lane<0?Math.PI:0);base.updateMatrix();const m=base.matrix,h=c.bus?5.2:3.1;
+    const put=(k,j,x,y,z)=>parts[k].setMatrixAt(j,o.copy(m).multiply(t.makeTranslation(x,y,z)));
+    if(c.bus){put('bus',b,0,0,0);put('bg',b++,0,0,0)}else{put('body',a,0,0,0);put('glass',a++,0,0,0)}
+    let k=0;for(const x of[-(h-1.2),h-1.2])for(const z of[-1.35,1.35]){put('wheel',i*4+k,x,.55,z);put('rim',i*4+k++,x,.55,z)}
+    [-.75,.75].forEach((z,j)=>{put('head',i*2+j,h+.25,1.15,z);put('tail',i*2+j,-h-.22,1.25,z)})});
+  for(const k in parts)parts[k].instanceMatrix.needsUpdate=true;
+};
 })();

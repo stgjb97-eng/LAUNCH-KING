@@ -263,7 +263,7 @@ function banks(){const done=[];for(const q of ROUTE)for(let j=1;j<q.length;j++){
  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);for(let d=80;d<l;d+=95)for(const side of[-1,1]){const x=a[0]+dx*d/l-dz/l*side*170,z=a[1]+dz*d/l+dx/l*side*170,r=30+R()*16;
   const clear=ROUTE.every(q2=>q2.every((n,i)=>{if(!i)return 1;const c=N[q2[i-1]],e=N[n],ex=e[0]-c[0],ez=e[1]-c[1],t=cl(((x-c[0])*ex+(z-c[1])*ez)/(ex*ex+ez*ez),0,1);return Math.hypot(x-c[0]-ex*t,z-c[1]-ez*t)>r+100}));
   if(clear&&W3.every(p=>Math.hypot(x-p[0],z-p[1])>r+110))land(x,z,r)}
- for(let d=150;d<l;d+=230){const x=a[0]+dx*d/l-dz/l*75,z=a[1]+dz*d/l+dx/l*75,n=box(sc,2.4,.9,9,0x4a3322,x,.5,z);n.rotation.y=R()*3;person(sc,x,.8,z);isles.push([x,z,3])}}}
+}}
 const dot=tex(64,64,q=>{const g=q.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');q.fillStyle=g;q.fillRect(0,0,64,64)});
 const sprite=(o,w,h)=>{const m=new T.Sprite(new T.SpriteMaterial(Object.assign({map:dot,transparent:true,depthWrite:false},o)));m.scale.set(w,h,1);sc.add(m);return m};
 let RT,trail=[],trT=0;const mirror=new T.PerspectiveCamera(),clipY=new T.Plane(new T.Vector3(0,1,0),-.4),SZ=new T.Vector2();

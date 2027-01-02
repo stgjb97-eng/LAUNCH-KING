@@ -5,7 +5,8 @@ const S=Object.assign({sound:true,music:false,anim:true,fps:matchMedia('(pointer
 
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),tk=n=>'৳'+Math.round(n).toLocaleString('en-IN');
 const names='পদ্মা,মেঘনা,যমুনা,সুরভী,সুন্দরবন,পারাবত,কীর্তনখোলা,গ্রীন লাইন,টিপু,ফারহান,মানামী,অ্যাডভেঞ্চার,তাসরিফ,কর্ণফুলী,রাজহংস,শুভরাজ,প্রিন্স,কুয়াকাটা,রয়্যাল ক্রুজ,লঞ্চ কিং VIP'.split(',');
-const L=names.map((n,i)=>({n:'এম.ভি. '+n,p:i==19?10000000:i*i*6000+i*14000,v:9+i*.35,c:150+i*30,d:2+(i>5)+(i>12)}));
+const FLEET0=['সুন্দরবন ১৬','পারাবত ১৮','সুরভী ৯','কীর্তনখোলা ১০','মানামী','কুয়াকাটা ২','অ্যাডভেঞ্চার ৯','গ্রিন লাইন ২ ও ৩','সুন্দরবন ১০','পারাবত ১২','কর্ণফুলী ১৩','ভোলা','তাসরিফ ৪','গ্লোরী অব শ্রীনগর ৭','সোনারতরী ১','ময়ূর ৭','ইমাম হাসান ৫','এ আর খান ১','কুয়াকাটা ১','রাজহংস ৮'];
+const L=FLEET0.map((n,i)=>({n:'এমভি '+n,p:i==19?10000000:i*i*6000+i*14000,v:9+i*.35,c:150+i*30,d:2+(i>5)+(i>12)}));
 const cols=['#f4f4f0','#e8743b','#1fa79a','#c93c4a','#3567c9','#f4b62c'];
 const D=[['চাঁদপুর',77,0],['বরিশাল',160,1],['পটুয়াখালী',200,2],['ভোলা',190,3],['হাতিয়া',260,4],['কুয়াকাটা',310,5],['পিরোজপুর',185,6],['বরগুনা',250,7],['কালাইয়া',210,8],['মনপুরা',230,9],['সন্দ্বীপ',280,10],['কক্সবাজার',420,11]];
 let P={cash:50000,own:[0],cur:0,col:0,hp:100,fuel:100,up:0,horn:0,nm:{},trips:0,earn:0};
@@ -95,7 +96,15 @@ function crowd(p,x0,x1,y,z0,z1,n){n=n*DEN[Q]|0;const col=[0xc93c4a,0x3567c9,0xf4
  b=new T.InstancedMesh(new T.CylinderGeometry(.2,.34,1.3,6),new T.MeshPhongMaterial(),n),h=new T.InstancedMesh(new T.SphereGeometry(.26,6,5),M(0x8a5a3c),n);
  for(let i=0;i<n;i++){const x=x0+R()*(x1-x0),z=z0+R()*(z1-z0),k=.8+R()*.3;O.rotation.set(0,0,0);O.scale.set(k,k,k);O.position.set(x,y+.65*k,z);O.updateMatrix();b.setMatrixAt(i,O.matrix);b.setColorAt(i,C1.set(col[i%8]));O.position.y=y+1.55*k;O.updateMatrix();h.setMatrixAt(i,O.matrix)}
  b.frustumCulled=h.frustumCulled=false;p.add(b,h)}
-function launch(col,i,name){const g=new T.Group();g.userData.launch=1;const len=30+i*.6,wd=8+i*.12,a=len/2,b=wd/2,d=L[i].d+1;
+// name, company, route, hull colour, stripe colour, funnels (colours are game designs, not real liveries)
+const FLEET=[['সুন্দরবন ১৬','সুন্দরবন নেভিগেশন','বরিশাল',0xf4f4f0,0x1d4fa3,2],['পারাবত ১৮','পারাবত লঞ্চ কোম্পানি','বরিশাল',0xc93c4a,0xf4f4f0,1],['সুরভী ৯','সুরভী শিপিং লাইন্স','বরিশাল',0x1fa79a,0xf4b62c,2],['কীর্তনখোলা ১০','সালমা শিপিং কর্পোরেশন','বরিশাল',0x1d4fa3,0xc93c4a,1],['মানামী','সালাম শিপিং লাইন্স','বরিশাল',0xf4f4f0,0xc93c4a,3],['কুয়াকাটা ২','ডলফিন ওয়াটার ট্রান্সপোর্ট','বরিশাল',0x2a8fd0,0xf4f4f0,2],['অ্যাডভেঞ্চার ৯','নিজাম শিপিং লাইন্স','বরিশাল',0xe8743b,0x14315c,1],['গ্রিন লাইন ২ ও ৩','গ্রিন লাইন ওয়াটার ওয়েজ','দিবা সার্ভিস',0x2f9e54,0xf4f4f0,0],['সুন্দরবন ১০','সুন্দরবন নেভিগেশন','বরিশাল',0xf4f4f0,0x2f9e54,2],['পারাবত ১২','পারাবত লঞ্চ কোম্পানি','বরিশাল',0x8f2226,0xf4b62c,1],['কর্ণফুলী ১৩','কর্ণফুলী শিপিং','ভোলা',0x3567c9,0xf4b62c,2],['ভোলা','এমভি ভোলা শিপিং','ভোলা',0x14315c,0x38e1c6,1],['তাসরিফ ৪','ফেয়ারী শিপিং লাইন্স','ভোলা',0xf4b62c,0xc93c4a,2],['গ্লোরী অব শ্রীনগর ৭','শ্রীনগর শিপিং','ভোলা',0x6b3fa0,0xf4f4f0,3],['সোনারতরী ১','মদিনা নদীবন্দর','চাঁদপুর',0xd9a21b,0x14315c,1],['ময়ূর ৭','ময়ূর শিপিং','চাঁদপুর',0x0f7c8c,0xe8743b,2],['ইমাম হাসান ৫','ইমাম হাসান শিপিং','চাঁদপুর',0xf4f4f0,0x0f7c8c,1],['এ আর খান ১','পটুয়াখালী রুট','পটুয়াখালী',0xb3122a,0x14315c,2],['কুয়াকাটা ১','পটুয়াখালী রুট','পটুয়াখালী',0x1c6e4a,0xf4b62c,1],['রাজহংস ৮','বরগুনা রুট','বরগুনা',0xeef3f8,0xe8743b,3]];
+const npcShips=[];let berth=0;
+function launch(col,i,name){const f=FLEET[i],g=launch0(col==null?f[3]:col,i,name),len=30+i*.6,wd=8+i*.12,top=2.9+(L[i].d+1)*2.4;
+ for(const x of[-wd/2-.05,wd/2+.05]){box(g,.12,.5,len*.75,f[4],x,2.1,-2);box(g,.14,.3,len*.6,f[4],x*.94,top,-3)}
+ for(let k=0;k<f[5];k++){cyl(g,.55,3,f[4],(k-(f[5]-1)/2)*1.8,top+1.5,-len*.22);cyl(g,.6,.5,0x222222,(k-(f[5]-1)/2)*1.8,top+3.2,-len*.22)}
+ for(const e of[-1,1])sign(g,f[1]+' • '+f[2],11,e*(wd/2+.2),3.9,-2,e*1.57,'#f4f4f0','#14315c');
+ return g}
+function launch0(col,i,name){const g=new T.Group();g.userData.launch=1;const len=30+i*.6,wd=8+i*.12,a=len/2,b=wd/2,d=L[i].d+1;
  const s=new T.Shape();s.moveTo(-b*.75,-a);s.quadraticCurveTo(-b,-a,-b,-a+3);s.lineTo(-b,a*.4);s.quadraticCurveTo(-b*.95,a*.85,0,a+5);s.quadraticCurveTo(b*.95,a*.85,b,a*.4);s.lineTo(b,-a+3);s.quadraticCurveTo(b,-a,b*.75,-a);
  const e=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:20});e.rotateX(Math.PI/2);
  const slab=(c,y,t,w,l)=>add(g,e,c,0,y,0).scale.set(w,t,l);
@@ -150,7 +159,7 @@ function ghat(n,x,z,i){const g=new T.Group();g.userData.ghat=1;g.position.set(x,
  for(let k=0;k<11;k++){const h=5+R()*(i?9:22),a=-52+k*10.4,c=['#d8c3a0','#b5654d','#9bb3b8','#e6e0d0','#c9a24a'][k%5],m=TXT['b'+c]||(TXT['b'+c]=winTex(c,3));m.userData.d.wrapT=T.RepeatWrapping;const bx=new T.BoxGeometry(8,h,8),uv=bx.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*(h/3|0));add(g,bx,[m,m,M(0x777770),M(c),m,m],-24-R()*14,1.5+h/2,a)}
  for(let k=0;k<34;k++)plant(x-10-R()*8,1.5,z-60+R()*120,i==6);for(let k=0;k<5;k++)village(x-44-R()*6,1.5,z-50+k*24);
  for(let k=0;k<30;k++)person(g,-8+R()*11,2.2,-22+R()*44);
- for(const a of[-30,30]){const p=launch(cols[1+R()*5|0],2+R()*5|0,L[R()*19|0].n);p.position.set(x+44,0,z+a);p.scale.setScalar(.7);isles.push([x+44,z+a,8])}
+ for(const a of[-49,-39,-29,29,39,49]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.setScalar(.62);p.userData.at=[x+21,z+a];npcShips.push(p);isles.push([x+21,z+a,5])}
  for(let k=0;k<4;k++){const b=box(g,2,.9,7,0x5a3a22,9+R()*4,.4,(k<2?-1:1)*(58+k*5));person(b,0,.3,0)}}
 const WAVE=`uniform float t,amp,spd;uniform vec4 boat;
 float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,vec2(-.04,.15))+t*1.9)+.18*sin(dot(p,vec2(.27,.21))+t*2.7));}
@@ -268,7 +277,7 @@ function build(){TXT={};trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.di
   land(x,z,r)}
  banks();
 
- for(let k=0;k<6;k++){const m=launch(cols[k],3+k,L[k+3].n);m.scale.setScalar(.75);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
+ for(let k=0;k<6;k++){const m=launch(null,k*3+1,L[k*3+1].n);m.scale.setScalar(.75);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
  me=launch(cols[P.col],P.cur,P.nm[P.cur]||L[P.cur].n);
  const a=[];for(let i=0;i<1400;i++){const x=R()*140-70,y=R()*60,z=R()*140-70;a.push(x,y,z,x+.3,y+2.2,z)}
  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(a,3));rainL=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xcfe0f0,transparent:true,opacity:.55}));rainL.frustumCulled=false;sc.add(rainL);
@@ -305,6 +314,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
  stars.position.set(G.x,0,G.z);const la=G.h+(G.lyaw||0),lx=Math.sin(la),lz=Math.cos(la);lamp.position.set(G.x+lx*7,10,G.z+lz*7);lamp.target.position.set(G.x+lx*150,1,G.z+lz*150);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=3.4*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(19,92,28,1,true),new T.MeshBasicMaterial({color:0xffefb0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.rotation.y=G.lyaw||0;me.beam.visible=G.lk>.02;me.beam.material.opacity=.16*G.lk;
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
+ for(const p of npcShips)p.visible=Math.hypot(p.userData.at[0]-G.x,p.userData.at[1]-G.z)<700;
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){const st=G.vw==4,len=st?3.4:G.vw==5?2.8:2;let y=q.getY(i)-(st?2.4:G.vw==5?1.9:1.3);if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+len);q.setX(i+1,q.getX(i)+(st?1.1:.25)+(st?.3*Math.sin(performance.now()/700):0))}rainL.geometry.setDrawRange(0,Math.floor(q.count*[.35,.55,.8,1][Q]/2)*2);q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
@@ -337,9 +347,8 @@ function extras(){const n=G.vn;
  const fast=Math.abs(G.v)>9||G.ff>1,key=[Q,n,G.vw,fast,!!G.intro].join();if(key==fxKey)return;fxKey=key;const[a,b]=fxO;
  // sun light scattering in haze
  a.style.background=Q>=2&&n!=1?`radial-gradient(ellipse at 22% 8%,rgba(255,${n>=2?170:230},150,${G.vw==2?.35:.18}),transparent 55%)`:'none';
- // depth of field (top) and speed blur (sides), Ultra only
- const blur=Q==3&&!G.intro,mask=fast?'linear-gradient(90deg,#000,#0000 20%,#0000 80%,#000)':'linear-gradient(#000 12%,#0000 38%)';
- b.style.backdropFilter=b.style.webkitBackdropFilter=blur?`blur(${fast?2:1.5}px)`:'none';b.style.maskImage=b.style.webkitMaskImage=mask}
+ // no backdrop-filter: it draws a noisy band on many Android GPUs
+ b.style.display='none'}
 let avg=0,resT=0,resK=1;function autoRes(gap){if(!ren||gap>250)return;avg=avg?avg*.95+gap*.05:gap;const now=performance.now(),goal=S.fps==30?33:17;if(now-resT<2500)return;resT=now;
  const k=avg>goal*1.3?Math.max(.65,resK-.1):avg<goal*1.08?Math.min(1,resK+.05):resK;if(k!=resK){resK=k;ren.setPixelRatio(Math.min(devicePixelRatio,PR[Q])*k)}}
 function hud(){const p=W3[dest+1],d=remain()/PER_KM;

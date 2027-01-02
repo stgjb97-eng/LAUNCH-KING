@@ -162,8 +162,9 @@ function ghat(n,x,z,i){const g=new T.Group();g.userData.ghat=1;g.position.set(x,
  for(let k=0;k<11;k++){const h=5+R()*(i?9:22),a=-52+k*10.4,c=['#d8c3a0','#b5654d','#9bb3b8','#e6e0d0','#c9a24a'][k%5],m=TXT['b'+c]||(TXT['b'+c]=winTex(c,3));m.userData.d.wrapT=T.RepeatWrapping;const bx=new T.BoxGeometry(8,h,8),uv=bx.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*(h/3|0));add(g,bx,[m,m,M(0x777770),M(c),m,m],-24-R()*14,1.5+h/2,a)}
  for(let k=0;k<34;k++)plant(x-10-R()*8,1.5,z-60+R()*120,i==6);for(let k=0;k<5;k++)village(x-44-R()*6,1.5,z-50+k*24);
  for(let k=0;k<30;k++)person(g,-8+R()*11,2.2,-22+R()*44);
- for(const a of[-49,-39,-29,29,39,49]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.multiplyScalar(.62);p.userData.at=[x+21,z+a];npcShips.push(p);isles.push([x+21,z+a,5])}
- for(let k=0;k<4;k++){const b=box(g,2,.9,7,0x5a3a22,9+R()*4,.4,(k<2?-1:1)*(58+k*5));person(b,0,.3,0)}}
+ for(const a of[-49,-39,-29,29,39,49]){const k=berth++%20,p=launch(null,k,L[k].n);p.position.set(x+21,0,z+a);p.rotation.y=-Math.PI/2;p.scale.multiplyScalar(.62);p.userData.at=[x+21,z+a];bake(p);npcShips.push(p);isles.push([x+21,z+a,5])}
+ for(let k=0;k<4;k++){const b=box(g,2,.9,7,0x5a3a22,9+R()*4,.4,(k<2?-1:1)*(58+k*5));person(b,0,.3,0)}
+ bake(g)}
 const WAVE=`uniform float t,amp,spd;uniform vec4 boat;
 float wave(vec2 p){return amp*(.5*sin(dot(p,vec2(.11,.05))+t*1.4)+.35*sin(dot(p,vec2(-.04,.15))+t*1.9)+.18*sin(dot(p,vec2(.27,.21))+t*2.7));}
 vec2 wk(vec2 p){vec2 r=p-boat.xy;float b=17.-dot(r,boat.zw),q=dot(r,vec2(boat.w,-boat.z));if(b<0.)return vec2(0.);
@@ -282,7 +283,7 @@ function build(){TXT={};trail=[];if(sc)sc.traverse(o=>{if(o.isInstancedMesh)o.di
   land(x,z,r)}
  banks();
 
- for(let k=0;k<6;k++){const m=launch(null,k*3+1,L[k*3+1].n);m.scale.multiplyScalar(.75);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
+ for(let k=0;k<6;k++){const m=launch(null,k*3+1,L[k*3+1].n);m.scale.multiplyScalar(.75);bake(m);traffic.push({m,cx:W3[k+1][0]+90,cz:W3[k+1][1]-140,a:k})}
  me=launch(cols[P.col],P.cur,P.nm[P.cur]||L[P.cur].n);
  const a=[];for(let i=0;i<1400;i++){const x=R()*140-70,y=R()*60,z=R()*140-70;a.push(x,y,z,x+.3,y+2.2,z)}
  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(a,3));rainL=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xcfe0f0,transparent:true,opacity:.55}));rainL.frustumCulled=false;sc.add(rainL);
@@ -324,7 +325,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  stars.position.set(G.x,0,G.z);const la=G.h+(G.lyaw||0),lx=Math.sin(la),lz=Math.cos(la);lamp.position.set(G.x+lx*7,10,G.z+lz*7);lamp.target.position.set(G.x+lx*150,1,G.z+lz*150);G.lk=(G.lk||0)+((G.vn&&G.lt?1:0)-(G.lk||0))*(G.pause?1:.08);lamp.intensity=3.4*G.lk;U.sl.value=G.lk;if(!me.beam){const b=me.beam=add(me,new T.ConeGeometry(19,92,28,1,true),new T.MeshBasicMaterial({color:0xffefb0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,7,45);b.rotation.x=-1.48}me.beam.rotation.y=G.lyaw||0;me.beam.visible=G.lk>.02;me.beam.material.opacity=.16*G.lk;
  spin(t);
  for(const o of traffic){const a=o.a+t*.07;o.m.position.set(o.cx+Math.cos(a)*55,0,o.cz+Math.sin(a)*40);o.m.rotation.y=Math.atan2(-Math.sin(a)*55,Math.cos(a)*40)}
- for(const p of npcShips)p.visible=Math.hypot(p.userData.at[0]-G.x,p.userData.at[1]-G.z)<700;
+ cull();
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){const st=G.vw==4,len=st?3.4:G.vw==5?2.8:2;let y=q.getY(i)-(st?2.4:G.vw==5?1.9:1.3);if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+len);q.setX(i+1,q.getX(i)+(st?1.1:.25)+(st?.3*Math.sin(performance.now()/700):0))}rainL.geometry.setDrawRange(0,Math.floor(q.count*[.35,.55,.8,1][Q]/2)*2);q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
@@ -411,3 +412,23 @@ $('c').addEventListener('pointerdown',()=>{if(G)G.intro=0});
 let last=0,et=0,ht=0;function loop(n){requestAnimationFrame(loop);const gap=n-last;if(S.fps==30&&gap<32)return;last=n;const dt=Math.min(.05,gap/1000);autoRes(gap);
 if(!G||G.pause||document.hidden||getComputedStyle($('turn')).display!='none')return;if(!G.intro)for(let i=0;i<G.ff&&G;i++)step(dt);if(!G)return;draw();if(n-ht>200){ht=n;hud()}}
 requestAnimationFrame(loop);
+// merge each parked/NPC launch into one mesh per material (far fewer draw calls on phones)
+const VC={};
+function bake(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),m4=new T.Matrix4(),by=new Map(),old=[];
+ root.traverse(o=>{if(!o.isMesh||!o.visible)return;const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();src.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
+  const P=src.attributes.position.array,N=src.attributes.normal.array,U=src.attributes.uv&&src.attributes.uv.array,mats=[].concat(o.material);
+  const parts=Array.isArray(o.material)?src.groups:[{start:0,count:P.length/3,materialIndex:0}];
+  for(const g of parts){let m=mats[g.materialIndex];if(!m)continue;let c=null;if(m.isMeshPhongMaterial&&!m.map&&!m.transparent&&m.emissive.getHex()==0){c=m.color;m=VC[m.side]||(VC[m.side]=new T.MeshPhongMaterial({vertexColors:true,side:m.side}))}let b=by.get(m);if(!b)by.set(m,b={p:[],n:[],u:[],c:[]});
+   for(let i=g.start;i<g.start+g.count;i++){b.p.push(P[i*3],P[i*3+1],P[i*3+2]);b.n.push(N[i*3],N[i*3+1],N[i*3+2]);b.u.push(U?U[i*2]:0,U?U[i*2+1]:0);if(m.vertexColors)b.c.push(c?c.r:1,c?c.g:1,c?c.b:1)}}
+  src.dispose();old.push(o)});
+ for(const o of old)o.parent.remove(o);
+ by.forEach((b,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));if(b.c.length)g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));root.add(new T.Mesh(g,m))})}
+// hide whatever is far from the player (terminals, villages, people, parked launches)
+let cullT=0;const CB=new T.Box3(),CS=new T.Sphere();
+function cull(){const now=performance.now();if(now-cullT<400)return;cullT=now;const far=[420,550,800,1100][Q];
+ if(!water.userData.merged){water.userData.merged=1;const cells={};for(const o of[...sc.children])if(o.isMesh&&o.material.isMeshPhongMaterial&&!Object.keys(o.userData).length){o.updateMatrixWorld();const p=new T.Box3().setFromObject(o).getCenter(new T.Vector3()),k=Math.floor(p.x/300)+','+Math.floor(p.z/300);(cells[k]||(cells[k]=new T.Group())).attach(o)}
+  for(const k in cells){sc.add(cells[k]);bake(cells[k])}}
+ for(const o of sc.children){if(o===me||!(o.isGroup||o.isSprite||(o.isMesh&&o.material.isMeshPhongMaterial)))continue;
+  let c=o.userData.cb;if(c===undefined){let skip=false;o.traverse(q=>{if(q.isInstancedMesh)skip=true});CB.setFromObject(o);
+   c=o.userData.cb=skip||CB.isEmpty()?null:(CB.getBoundingSphere(CS),{dx:CS.center.x-o.position.x,dz:CS.center.z-o.position.z,r:CS.radius})}
+  if(c)o.visible=Math.hypot(o.position.x+c.dx-G.x,o.position.z+c.dz-G.z)-c.r<far}}

@@ -117,7 +117,7 @@ function init(){K={paint:{normalMap:load('paint_n.png',3),roughnessMap:load('pai
  const sky=load('sky.jpg',1,true);sky.mapping=T.EquirectangularReflectionMapping;
  new T.TextureLoader().load('pbr_sky.jpg',t=>{t.mapping=T.EquirectangularReflectionMapping;const g=new T.PMREMGenerator(ren);env=g.fromEquirectangular(t).texture;g.dispose();cache.forEach(m=>{m.envMap=env;m.needsUpdate=true});const u=water.material.uniforms;u.hdr.value=t})}
 function std(src,kind){const key=src.uuid+kind;let m=cache.get(key);if(m)return m;const o=Object.assign({},K[kind]);
- o.color=kind=='wood'?new T.Color(0xffffff):src.color.clone();if(src.map)o.map=src.map;o.side=src.side;o.envMap=env||null;o.envMapIntensity=.3;
+ o.color=kind=='wood'?new T.Color(0xffffff):src.color.clone();if(src.map)o.map=src.map;o.side=src.side;o.vertexColors=src.vertexColors;o.envMap=env||null;o.envMapIntensity=.3;
  m=new T.MeshStandardMaterial(o);cache.set(key,m);return m}
 const wooden=[0x8b6b45,0x5a3a22];
 function apply(root,launchOn){root.traverse(o=>{if(!o.isMesh)return;let inLaunch=false;for(let p=o;p;p=p.parent)if(p.userData.launch){inLaunch=true;break}
@@ -129,7 +129,7 @@ function apply(root,launchOn){root.traverse(o=>{if(!o.isMesh)return;let inLaunch
 setInterval(()=>{if(typeof G!='object'||!G||$('game').style.display!='block'||!water)return;
  const u=water.material.uniforms;if(Q<1){u.hk.value=0;return}if(!K)init();
  // player launch at Medium+, every launch and pier at High+
- if(me)apply(me,true);if(Q>=2)apply(sc,true);
+ if(me)apply(me,true);if(Q>=3)apply(sc,true);
  u.hk.value=u.hdr.value?(G.vn==1?.08:G.vn>=2?.6:.25):0},1500);
 window.LKPBR=()=>({mats:cache.size,env:!!env,q:Q});
 })();

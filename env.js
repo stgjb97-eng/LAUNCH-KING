@@ -162,7 +162,7 @@ function skyBuild(){
   horizon=new T.Mesh(new T.CylinderGeometry(690,690,56,48,1,true),new T.MeshBasicMaterial({map:t,alphaTest:.5,side:T.BackSide,fog:false}));
   horizon.position.y=24;horizon.userData.keep=1;sc.add(horizon);
   const puffy=[cloudTex(),cloudTex(),cloudTex()];clouds.forEach((c,i)=>{c.m.material.map=puffy[i%3];c.m.material.needsUpdate=true;c.y=110+R()*100;c.m.scale.multiplyScalar(1.35)});
-  sunDisc=sprite({fog:false,color:0xfff2cc},50,50)}
+  sunDisc=sprite({fog:false,color:0xfff2cc},50,50);window.hillsBuild&&hillsBuild()}
 function skyApply(sky,top){
   const t=G.vn,w=G.vw,n=t==1,dull=w==1||w==3||w==4||w==5,u=water.material.uniforms;
   if(t==2)SUN.set(-.5,.2,.84);else if(t==3)SUN.set(.6,.22,.77);else if(t==1)SUN.set(-.45,.6,.66);else SUN.set(-.5,.65,.57);SUN.normalize();
@@ -170,8 +170,9 @@ function skyApply(sky,top){
   u.mud.value.set(n?0x03060a:dull?0x55513a:t==2?0x5a3a22:t==3?0x554438:0x6b5830);
   horizon.visible=w!=2&&w!=4;horizon.material.color.set(sky).lerp(new T.Color(n?0x010306:0x1d3a22),n?.75:dull?.4:.55);
   sunDisc.visible=!n&&!dull&&w!=2;sunDisc.material.color.set(t==2?0xffb45a:t==3?0xffc890:0xfff6d8);sunDisc.scale.setScalar(t>=2?70:46);
+  window.hillsApply&&hillsApply(sky);
   if(boatStd.length){const env=envTex();for(const m of boatStd){m.envMap=env;m.envMapIntensity=n?.25:.7;m.needsUpdate=true}}}
-function skyUpdate(){horizon.position.x=G.x;horizon.position.z=G.z;sunDisc.position.set(G.x+SUN.x*640,SUN.y*640,G.z+SUN.z*640);
+function skyUpdate(){window.hillsUpdate&&hillsUpdate();horizon.position.x=G.x;horizon.position.z=G.z;sunDisc.position.set(G.x+SUN.x*640,SUN.y*640,G.z+SUN.z*640);
   sunL.position.set(G.x+SUN.x*200,SUN.y*200,G.z+SUN.z*200)}
 
 /* ===== ৬. নিজের লঞ্চে PBR রং ও ধাতু (Medium-এর উপরে) ===== */

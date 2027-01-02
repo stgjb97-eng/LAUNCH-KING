@@ -331,7 +331,7 @@ function spin(t){if(!me.spin||me.spin[0].l.parent!==sc){me.spin=[0,1].map(i=>{co
  const X=window.LKX||{on:0,br:1,spd:1,col:0},on=X.on?(G.lk||0):0,U=water.material.uniforms,a=G.spa_=(G.spa_||0)+Math.min(.1,t-(G.spt||t))*1.1*X.spd;G.spt=t;const y=me.position.y+13;U.spa.value=a;U.spk.value=on*X.br;
  me.spin.forEach((s,i)=>{const r=a+i*Math.PI,x=G.x+Math.sin(G.h)*(i?-7:7),z=G.z+Math.cos(G.h)*(i?-7:7);s.l.position.set(x,y,z);s.l.target.position.set(x+Math.sin(r)*70,0,z+Math.cos(r)*70);if(X.lights){s.l.color.set(X.lights[X.col]);s.b.material.color.set(X.lights[X.col])}s.l.intensity=2.6*on*X.br;s.b.position.set(x,y,z);s.b.lookAt(s.l.target.position);s.b.visible=on>.02;s.b.material.opacity=.1*on*X.br})}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[78,40,0,22],[-62,20,0,0],[72,15,Math.PI/2,0],[12,135,0,45],[-6,17,0,40],[-19,12,0,90],[-25,15,Math.PI,70],[85,24,t*.15,0]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
+ const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[78,40,0,22],[-62,20,0,0],[72,15,Math.PI/2,0],[12,135,0,45],[-((22+P.cur*.4)*.72*(.88+P.cur*.022)+1),23,0,75],[-19,12,0,90],[-((27+P.cur*.4)*(.88+P.cur*.022)+4),19,Math.PI,70],[85,24,t*.15,0]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
@@ -470,10 +470,10 @@ function model(){if(m){vs.remove(m);m.traverse(o=>o.geometry&&o.geometry.dispose
  const g=new T.Group();g.add(m);m=g;m.userData.r=Math.max(z.x,z.z);vs.add(m)}
 function loop(){if(!$('gar').classList.contains('show')){on=0;return}requestAnimationFrame(loop);
  const c=ren.domElement,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!=Math.floor(w*ren.getPixelRatio())||c.height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- if(px==null)ang+=.004;m.rotation.y=ang;const d=m.userData.r*Math.max(1.2,2/cam.aspect);cam.position.set(0,d*.32,d);cam.lookAt(0,0,0);ren.render(vs,cam)}
+ if(px==null)ang+=.004;m.rotation.y=ang;const d=m.userData.r*Math.max(1.4,2.1/cam.aspect);cam.position.set(0,d*.18,d);cam.lookAt(0,d*.035,0);const v=q('sv').getBoundingClientRect();cam.setViewOffset(w,h,0,h/2-(v.top+v.height*.4),w,h);window.showroomTick&&showroomTick(vs);ren.render(vs,cam)}
 function init(){ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));q('sv').prepend(ren.domElement);
  vs=new T.Scene();cam=new T.PerspectiveCamera(38,2,1,600);const s=new T.DirectionalLight(0xfff2d8,.9);s.position.set(30,50,40);vs.add(new T.HemisphereLight(0xdfefff,0x35403a,.85),s);
- const c=ren.domElement;c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px!=null){ang+=(e.clientX-px)*.01;px=e.clientX}};c.onpointerup=c.onpointercancel=()=>px=null}
+ window.showroom&&showroom(vs,cam);const c=q('sv');c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px!=null){ang+=(e.clientX-px)*.01;px=e.clientX}};c.onpointerup=c.onpointercancel=()=>px=null}
 function draw(remodel){const l=L[sel],own=P.own.includes(sel);q('sm').textContent=tk(P.cash);
  q('si').innerHTML='<b></b>'+[['গতি',l.v.toFixed(1)+' নট',l.v/Math.max(...L.map(x=>x.v))],['যাত্রী ধারণ',l.c+' জন',l.c/Math.max(...L.map(x=>x.c))],['ডেক',l.d+'টি',l.d/4]].map(r=>`<div>${r[0]}: ${r[1]}</div><i style="width:${Math.round(r[2]*100)}%"></i>`).join('');
  q('si').firstChild.textContent=P.nm[sel]||l.n;

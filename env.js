@@ -54,7 +54,7 @@ function island(x,z,r){
   if(!shoreM)shoreM=new T.MeshPhongMaterial({vertexColors:true,shininess:4,specular:0x080806});
   const SEGS=28,ph=R()*7,ph2=R()*7,
     // [ব্যাসার্ধের অনুপাত, অতিরিক্ত, উচ্চতা, রং]
-    rings=[[0,0,1.25,0x4f7a32],[.55,0,1.18,0x5d8a36],[.88,0,1,0x6f8f42],[.97,0,.8,0x8a7a50],[1,1.2,.35,0xb39a6c],[1,2.6,.05,0x6e5a3e],[1,4.2,-.9,0x4d3f2c]],
+    rings=[[0,0,1.25,0x3f5a30],[.55,0,1.18,0x46602f],[.88,0,1,0x506a38],[.97,0,.8,0x585a3c],[1,1.2,.35,0x6a5f46],[1,2.6,.05,0x4d4230],[1,4.2,-.9,0x3a3226]],
     p=[],c=[],idx=[],col=new T.Color();
   rings.forEach(([k,add_,y,hex],j)=>{for(let i=0;i<=SEGS;i++){const a=i%SEGS/SEGS*Math.PI*2,
       wob=1+(j>2?.07*Math.sin(a*3+ph)+.05*Math.sin(a*7+ph2):0),d=(r*k+add_)*wob;

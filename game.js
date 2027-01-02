@@ -38,21 +38,15 @@ function horn(){const f=[110,160,220][P.horn];tone(f,1.4,.15);tone(f*1.26,1.4,.1
 const GN=['FULL','HALF','SLOW','STOP','SLOW','HALF','FULL','ASTERN'],GV=[1,.65,.35,0,-.15,-.3,-.45,-.6];
 // throttle lever: only #lever moves. G.g is the single source of truth.
 // LY = lever offset per notch, LB = tap row of each fixed label (% of control height)
-const LY=[-170,-113,-56,1,59,116,173,230],LB=[37.2,45.5,53.9,62,71.6,78.9,85.9,92.9];
+const LY=[34,39,44,49,54,59,63,67],LB=[31.1,39.5,47.6,55.7,65.3,73,80.3,87.3];
 const TH=$('gear'),LV=$('lever'),MK=$('mark');let drag=null,pos=3,shown='';
 function lever(){const p=drag==null?(G?G.g:3):pos,k=p+'|'+(G?G.g:3);if(k==shown)return;shown=k;
- const i=Math.floor(p),y=LY[i]+((LY[i+1]??LY[i])-LY[i])*(p-i);LV.style.transform=`translateY(${y/1391*100}%)`;MK.style.top=LB[G?G.g:3]+'%'}
+ const i=Math.floor(p),y=LY[i]+((LY[i+1]??LY[i])-LY[i])*(p-i);TH.style.setProperty('--k',y);MK.style.top=LB[G?G.g:3]+'%'}
 function shift(i){G.ap=0;if(i!=G.g){G.g=i;if(navigator.vibrate)navigator.vibrate(i==3?30:12);tone(90,.05,.12)}ui();lever()}
-const yAt=e=>{const r=TH.getBoundingClientRect();return(e.clientY-r.top)/r.height*1391};
-function move(e){if(!drag||e.pointerId!=drag.id)return;e.preventDefault();
- const y=Math.max(LY[0],Math.min(LY[7],yAt(e)-drag.off));let i=0;while(i<6&&y>LY[i+1])i++;pos=i+(y-LY[i])/(LY[i+1]-LY[i]);shift(Math.round(pos));lever()}
-TH.onpointerdown=e=>{if(!G||drag)return;e.preventDefault();e.stopPropagation();
- const y=yAt(e),r=TH.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,top=LY[G.g]+170;
- // a tap on a fixed label jumps there; anywhere else grabs the lever
- const label=x>380&&y>top+200||x>480;
- pos=G.g;drag={id:e.pointerId,off:y-LY[G.g]};TH.setPointerCapture(e.pointerId);TH.classList.add('drag');
- if(label){let n=0;LB.forEach((v,i)=>{if(Math.abs(v*13.91-y)<Math.abs(LB[n]*13.91-y))n=i});pos=n;drag.off=y-LY[n];shift(n)}
- G.ap=0;ui();lever()};
+const yAt=e=>{const r=TH.getBoundingClientRect();return(e.clientY-r.top)/r.height*100};
+// the notch under the finger is the selected one
+function move(e){if(!drag||e.pointerId!=drag.id)return;e.preventDefault();const y=yAt(e);let n=0;LB.forEach((v,i)=>{if(Math.abs(v-y)<Math.abs(LB[n]-y))n=i});pos=n;shift(n);lever()}
+TH.onpointerdown=e=>{if(!G||drag)return;e.preventDefault();e.stopPropagation();drag={id:e.pointerId};TH.setPointerCapture(e.pointerId);TH.classList.add('drag');G.ap=0;move(e)};
 TH.onpointermove=move;
 TH.onpointerup=TH.onpointercancel=TH.onlostpointercapture=e=>{if(!drag||e.pointerId!=drag.id)return;drag=null;TH.classList.remove('drag');lever()};
 TH.oncontextmenu=TH.ondragstart=()=>false;

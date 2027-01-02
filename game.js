@@ -60,7 +60,7 @@ $('ap').onclick=()=>{G.ap^=1;ui()};$('ff').onclick=()=>{G.ff=G.ff>1?1:4;ui()};$(
 $('pa').onclick=()=>{G.pause=1;ask('বিরতি। OK = চালিয়ে যান, Cancel = ঘাটে ফিরুন').then(y=>{if(y)G.pause=0;else end(0)})};
 function startTrip(){if(P.fuel<30||P.hp<20)return say('আগে মেরামত ও তেল ভরুন');
 const len=8+rlen(dest)/25,o=[];for(let z=1;z<len-.5;z+=.45+R()*.4)o.push({z,x:R()*1.6-.8,t:R()<.65?1:0,v:R()<.5?.004:-.004});
-G={s:0,x:W3[origin][0],z:W3[origin][1],h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,lyaw:0,pause:0,left:0,t:0,hit:0,wp:1};show('game');ui()}
+G={s:0,x:W3[origin][0],z:W3[origin][1],h:0,r:0,v:0,g:3,len,o,ap:0,ff:1,cam:0,lt:night,lyaw:0,pause:0,left:0,t:0,hit:0,wp:1};G.intro=performance.now();show('game');ui()}
 $('go').onclick=startTrip;
 function end(ok){let m='যাত্রা বাতিল';if(ok){const pay=fare(dest)*(.5+P.hp/200);P.cash+=pay;P.earn+=pay;P.trips++;P.best=[...(P.best||[]),[`${placeName(origin)} → ${D[dest][0]}`,pay]].sort((a,b)=>b[1]-a[1]).slice(0,10);m='ঘাটে ভিড়েছে! আয় '+tk(pay)}G=null;say(m);show('port');menu()}
 const T=THREE,LL=p=>[(p[1]-90.41)*1450,(23.71-p[0])*1450];
@@ -120,7 +120,10 @@ function moored(g,px,pz,k,name){const col=[0xb5463a,0x2f8f6a,0x2d7fa8,0xb5463a,0
  sign(g,name,12,px+len/2+.2,4.4,pz,1.57,'#f4f4f0','#14315c');crowd(g,px-len/2,px+len/2,9.55,pz-3.4,pz+3.4,45);isles.push([g.position.x+px-8,g.position.z+pz,6],[g.position.x+px+9,g.position.z+pz,6])}
 function terminal(g,i){MATS=[winTex('#eef0ec',14)];const roof=[0x2f8f5a,0x2563a8,0x8d9296,0x2f8f5a][i%4],big=i==0;
  for(let a=big?-190:-20;a<=(big?20:20);a+=20){box(g,8,.25,16,roof,1,6.6,a);cyl(g,.5,6,0xf4b62c,4,3,a-7);box(g,16,.5,2.5,0x2563a8,-9,2.6,a);box(g,16,.2,3,roof,-9,5.4,a)}
- if(big){box(g,8,2.2,170,0x2a5f7a,1,.9,-108);box(g,54,3,140,0x8f8a7c,-25,0,-130);
+ if(big){for(let z=-200;z<=20;z+=10){box(g,9,.4,9.6,0x1f9d78,1,7.2,z);cyl(g,.25,4,0xdddddd,-2.5,5,z);cyl(g,.25,4,0xdddddd,4.5,5,z)}
+  for(let z=-190;z<=10;z+=28){box(g,26,.5,3,0x9aa0a2,-16,3.4,z);box(g,26,.3,3.4,0xd5d8d8,-16,6,z);for(let x=-27;x<=-5;x+=5.5)box(g,.3,2.6,.3,0x77797a,x,4.7,z-1.5)}
+  for(let k=0;k<140;k++){const c=k%7;box(g,1+R()*3,.25,1+R()*3,c%2?0x3f7d2c:0x568f36,76+c*2+R()*5,.2,-200+(k/7|0)*11+R()*6)}
+  box(g,8,2.2,170,0x2a5f7a,1,.9,-108);box(g,54,3,140,0x8f8a7c,-25,0,-130);
   for(let k=0;k<16;k++)moored(g,24+k%3*3+(k>8?44:0),-55-(k%9)*14,k,['অগ্রদূত','নদীর রাজা','মেঘনা কুইন','সোনার তরী','রূপসী বাংলা'][k%5]);
   crowd(g,-2,4.5,2.2,-190,-20,420);crowd(g,-18,0,3.35,-171,-169,40);
   box(g,420,2,12,0x8d9296,110,18,-330);for(let x=-80;x<=300;x+=48)box(g,5,18,8,0xa9aeb0,x,8,-330);for(let x=-100;x<=320;x+=7)box(g,.4,2,.4,0xdddddd,x,20,-324);
@@ -278,7 +281,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
   G.note=dist<120?'সবুজ জায়গায় ঘাটের পাশাপাশি রেখে STOP দিন':'';
   if(G.ap){const rt=activeRoute;G.wp=G.wp||1;let tx=dx,tz=dist>90?dz-60:dz;
    if(G.wp<=rt.length-1){const last=G.wp==rt.length-1,n=N[rt[G.wp]];tx=n[0]+(last?60:90)-G.x;tz=n[1]-(last?140:0)-G.z;if(Math.hypot(tx,tz)<(last?45:110)||dist<60)G.wp++}
-   const end=G.wp>rt.length-1,want=Math.atan2(!end||dist>25?tx:0,!end||dist>25?tz:1),e=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));G.r=cl(-e*2,-1,1);G.g=!end||dist>130?0:dist>60?1:Math.abs(dz)>8?2:3;ui()}
+   const end=G.wp>rt.length-1,want=Math.atan2(!end||dist>25?tx:0,!end||dist>25?tz:1),e=Math.atan2(Math.sin(want-G.h),Math.cos(want-G.h));G.r+=(cl(-e*2,-1,1)-G.r)*Math.min(1,dt*3);G.g=!end||dist>130?0:dist>60?1:Math.abs(dz)>8?2:3;ui()}
   else if(grab==null)G.r*=1-dt*.5;
   const t=(P.fuel>0?GV[G.g]:0)*(l.v+P.up)*2;G.v+=(t-G.v)*dt*(G.g==3?.9:.5);
   G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));G.x+=Math.sin(G.h)*G.v*dt;G.z+=Math.cos(G.h)*G.v*dt;
@@ -293,7 +296,7 @@ function step(dt){const l=L[P.cur],p=W3[dest+1],cap=l.c;G.t+=dt;G.hit-=dt;
  for(const q of people){q.t+=dt;const k=Math.min(1,q.t/1.6);q.m.position.set(1+(G.x-1)*k,2.3+k*.4,q.a+(G.z-q.a)*k)}
  people=people.filter(q=>q.t<1.6||(sc.remove(q.m),0))}
 function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c').width!=Math.floor(w*ren.getPixelRatio())||$('c').height!=Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- const t=G.t,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[72,36,0,8],[-58,25,0,8],[68,30,Math.PI/2,8],[8,130,0,50],[-6,17,0,8]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
+ const t=performance.now()/1000,fx=Math.sin(G.h),fz=Math.cos(G.h),profiles=[[72,36,0,8],[-58,25,0,8],[68,30,Math.PI/2,8],[8,130,0,50],[-6,17,0,8]],[bk,up,side,look]=profiles[G.cam]||profiles[0];
  const U=water.material.uniforms,a=U.amp.value,H=(q,r)=>waveH(G.x+fx*q+fz*r,G.z+fz*q-fx*r,t,a);
  me.position.set(G.x,H(0,0)*.7,G.z);me.rotation.set((H(-14,0)-H(14,0))/45,G.h,(H(0,5)-H(0,-5))/22+G.r*G.v*.002,'YXZ');
  U.t.value=t;U.boat.value.set(G.x,G.z,fx,fz);U.spd.value=Math.min(1,Math.abs(G.v)/18);
@@ -302,7 +305,7 @@ function draw(){const w=$('game').clientWidth,h=$('game').clientHeight;if($('c')
  water.position.set(Math.round(G.x/8)*8,0,Math.round(G.z/8)*8);
  if(!sc.zone){sc.zone=add(sc,new T.PlaneGeometry(15,38),new T.MeshBasicMaterial({color:0x35e06a,transparent:true,opacity:.35}),W3[dest+1][0]+14,.8,W3[dest+1][1]);sc.zone.rotation.x=-1.57}
  if(G.vw==1||G.vw==4||G.vw==5){const q=rainL.geometry.attributes.position;for(let i=0;i<q.count;i+=2){let y=q.getY(i)-1.4;if(y<0)y+=60;q.setY(i,y);q.setY(i+1,y+2.2)}q.needsUpdate=true;rainL.position.set(G.x,0,G.z)}
- const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm,G.z-Math.cos(G.ch+orb+side)*bk*zm*Math.cos(orbV)),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);fx2(fx,fz);reflect();ren.render(sc,cam)}
+ const gd=Math.hypot(W3[dest+1][0]-G.x,W3[dest+1][1]-G.z);if(G.ch==null)G.ch=G.h;G.ch+=Math.atan2(Math.sin(G.h-G.ch),Math.cos(G.h-G.ch))*(G.cam==2?1:.05);cam.position.lerp(V.set(G.x-Math.sin(G.ch+orb+side)*bk*zm*Math.cos(orbV),up*zm*(gd<130?1.15:1)+Math.sin(orbV)*bk*zm,G.z-Math.cos(G.ch+orb+side)*bk*zm*Math.cos(orbV)),cam.position.lengthSq()?.15:1);cam.lookAt(G.x+Math.sin(G.ch+orb+side)*look, (G.cam==3?7:3)+Math.sin(orbV)*18,G.z+Math.cos(G.ch+orb+side)*look);if(G.intro){const k=(performance.now()-G.intro)/6000;if(k>=1)G.intro=0;else{const s=k*k*(3-2*k),o=(1-s)*2.4,d=230-170*s;cam.position.set(G.x+Math.sin(G.h+Math.PI+o)*d,130-100*s,G.z+Math.cos(G.h+Math.PI+o)*d);cam.lookAt(G.x,5,G.z-60*(1-s))}}fx2(fx,fz);reflect();ren.render(sc,cam)}
 function hud(){const p=W3[dest+1],d=remain()/13;
  $('info').innerHTML=`গন্তব্য: <b>${D[dest][0]}</b><br>${d.toFixed(1)} কিমি বাকি · যাত্রী ${G.pax|0}<br>${(Math.abs(G.v)/2).toFixed(1)} নট · ${GN[G.g]} · হাল ${P.hp|0}% · তেল ${P.fuel|0}%`;
  $('m2').textContent=tk(P.cash);const meta=$('topStats');if(meta)meta.textContent=`FUEL ${P.fuel|0}%  ·  HULL ${P.hp|0}%`;$('wh').style.transform=`rotate(${G.r*150}deg)`;$('msg').textContent=G.note;$('msg').hidden=!G.note;
@@ -349,6 +352,7 @@ function drawRoute(){let c=$('rt');if(!c){c=document.createElement('canvas');c.i
  world(c.getContext('2d'),640,640,{x:450,z:1600,k:.18},1.7,1,0)}
 const vp=document.querySelector('meta[name=viewport]');if(vp&&!vp.content.includes('viewport-fit'))vp.content+=',viewport-fit=cover';
 $('map').onclick=openMap;
+$('c').addEventListener('pointerdown',()=>{if(G)G.intro=0});
 let last=0,et=0,ht=0;function loop(n){requestAnimationFrame(loop);const gap=n-last;if(S.fps==30&&gap<32)return;last=n;const dt=Math.min(.05,gap/1000);
-if(!G||G.pause||document.hidden||getComputedStyle($('turn')).display!='none')return;for(let i=0;i<G.ff&&G;i++)step(dt);if(!G)return;draw();if(n-ht>200){ht=n;hud()}if(n-et>450&&ac&&Math.abs(G.v)>1){et=n;tone(38+Math.abs(G.v)*2,.3,.04)}}
+if(!G||G.pause||document.hidden||getComputedStyle($('turn')).display!='none')return;if(!G.intro)for(let i=0;i<G.ff&&G;i++)step(dt);if(!G)return;draw();if(n-ht>200){ht=n;hud()}if(n-et>450&&ac&&Math.abs(G.v)>1){et=n;tone(38+Math.abs(G.v)*2,.3,.04)}}
 requestAnimationFrame(loop);

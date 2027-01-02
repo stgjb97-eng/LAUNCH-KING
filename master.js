@@ -153,7 +153,7 @@ ${at('#spd',box('left:calc(50% - '+u(80)+')',B_(354),160,30))}
 #game #gear{height:var(--gh)!important;width:calc(var(--gh)*.5751)!important;max-width:none!important;max-height:none!important;right:${u(3)}!important;bottom:${u(2)}!important;filter:none!important;isolation:auto;cursor:pointer}
 #game #gear img{mix-blend-mode:normal}
 #game #lever{transition:transform .14s,clip-path .14s}
-#game #mark{left:37%;width:36.5%;height:5.6%}
+#game #mark{left:48.7%!important;width:44.8%!important;height:6.8%!important;border-radius:999px!important;box-sizing:border-box}
 `;document.head.append(css);
 
 q('gear').querySelector('img:not(#lever)').src='gear2.webp';

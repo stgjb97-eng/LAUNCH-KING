@@ -14,9 +14,19 @@ function emit(x,y,z,vx,vy,vz){
   const i=next;next=(next+1)%N[Q];life[i]=.5+R()*.7;
   pos.set([x,y,z],i*3);vel.set([vx,vy,vz],i*3);
 }
+// জিরজির কমানো: রেজোলিউশন আর হঠাৎ নামবে না, দূরের পানির ক্ষুদ্র ঢেউ নরম করা
+(MOBILE?[1,1.2,1.4,1.65]:[1,1.15,1.35,1.6]).forEach((v,i)=>PR[i]=v);
+autoRes=function(){};
+let smoothed=null;
+function calmWater(){
+  const m=water.material;if(m===smoothed)return;smoothed=m;
+  m.fragmentShader=m.fragmentShader.replace('exp(-d/220.)','exp(-d/80.)').replace('smoothstep(40.,230.,d)','smoothstep(15.,90.,d)');
+  m.needsUpdate=true;
+}
 const oldFx=fx2;
 fx2=function(fx,fz){
   oldFx(fx,fz);
+  calmWater();
   wakeFoam();
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
   if(!pts||pts.parent!==sc)setup();

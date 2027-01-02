@@ -119,3 +119,65 @@ boatPBR=function(g){
   g.traverse(o=>{if(o.isMesh&&swap.has(o.material))o.material=swap.get(o.material)});
 };
 })();
+
+/* দ্বীপ সরিয়ে নদীর দুই তীরে শহর, গোল গাছ, ব্রিজ আর যাতায়াতকারী লঞ্চ */
+(()=>{
+land=function(){};
+horizonTex=function(){return tex(1024,128,q=>{
+  const row=(col,base,r,h)=>{q.fillStyle=col;q.fillRect(0,base,1024,128-base);
+    for(let x=0;x<=1024;x+=7){q.beginPath();q.ellipse(x,base,r+R()*r,h+R()*h,0,0,7);q.fill()}};
+  row('#9aab9c',82,8,8);row('#63805c',96,9,7);row('#42603c',110,8,5);
+})};
+let owner,A,U,len,ships=[],last=0;
+const at=(s,off)=>[A[0]+U[0]*s-U[1]*off,A[1]+U[1]*s+U[0]*off];
+function many(geo,color,list){
+  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xffffff}),list.length),o=new T.Object3D(),c=new T.Color();
+  list.forEach((v,i)=>{o.position.set(v[0],v[1],v[2]);o.scale.set(v[3],v[4],v[5]);o.rotation.y=v[6];o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(color[i%color.length]))});
+  m.frustumCulled=false;sc.add(m);
+}
+function make(){
+  owner=sc;A=W3[0];const B=W3[dest+1];len=Math.hypot(B[0]-A[0],B[1]-A[1]);U=[(B[0]-A[0])/len,(B[1]-A[1])/len];
+  const yaw=Math.atan2(U[0],U[1]),ground=[],house=[],roof=[],trunk=[],leaf=[],deck=[],pier=[];
+  for(const side of[-1,1]){
+    let p=at(len/2,side*200);ground.push([p[0],0,p[1],100,3,Math.max(1,len-500),yaw]);
+    for(let s=260;s<len-260;s+=17){
+      const town=(s%700)<420;
+      if(town){const h=7+R()*(R()<.15?30:13);p=at(s,side*(175+R()*40));house.push([p[0],h/2+1.5,p[1],11,h,12,yaw]);roof.push([p[0],h+2,p[1],12,1,13,yaw])}
+      for(let k=0;k<(town?1:3);k++){const r=2.6+R()*2.4;p=at(s+R()*15,side*(153+R()*(town?9:80)));trunk.push([p[0],3,p[1],.8,4,.8,0]);leaf.push([p[0],4+r,p[1],r,r*1.15,r,R()*6])}
+    }
+  }
+  for(const f of[.27,.62]){
+    const s=len*f;let p=at(s,0);deck.push([p[0],32,p[1],420,2.4,11,yaw]);
+    for(const e of[-5,5]){p=at(s+e,0);deck.push([p[0],34,p[1],420,1.2,.5,yaw])}
+    for(const off of[-145,-95,-45,45,95,145]){p=at(s,off);pier.push([p[0],15.5,p[1],7,32,7,yaw]);isles.push([p[0],p[1],5])}
+  }
+  const box1=new T.BoxGeometry(1,1,1);
+  many(box1,[0x5f6f48],ground);
+  many(box1,[0xd9d2c3,0xb86f58,0x8fa6ad,0xe6e2d8,0xc4a062,0x9c8f86],house);
+  many(box1,[0x7d8286,0x9a4b38,0x4d6672],roof);
+  many(new T.CylinderGeometry(.5,.6,1,6),[0x5b4330],trunk);
+  many(new T.SphereGeometry(1,9,7),[0x3f6a35,0x4f7b3a,0x35592f],leaf);
+  many(box1,[0xa7abad],deck);many(box1,[0x8f9294],pier);
+  ships=[.1,.3,.52,.75].map((f,i)=>{
+    const k=(i*3+1)%L.length,m=launch(null,k,L[k].n);m.scale.multiplyScalar(.75);bake(m);sc.add(m);
+    const hit=[0,0,8];isles.push(hit);
+    return{m,hit,s:len*f,dir:i%2?-1:1,wait:0,v:7+i};
+  });
+}
+const old=fx2;
+fx2=function(fx,fz){
+  old(fx,fz);
+  if(owner!==sc)make();
+  const now=performance.now(),dt=Math.min(.05,(now-last)/1000)*(G.ff||1);last=now;
+  for(const o of ships){
+    if(o.wait>0)o.wait-=dt;else{
+      o.s+=o.dir*o.v*dt;
+      if(o.s<90||o.s>len-90){o.s=Math.max(90,Math.min(len-90,o.s));o.dir*=-1;o.wait=25}
+    }
+    const p=at(o.s,o.dir*38);o.hit[0]=p[0];o.hit[1]=p[1];
+    o.m.position.set(p[0],0,p[1]);o.m.rotation.y=Math.atan2(U[0]*o.dir,U[1]*o.dir);
+  }
+  const dx=G.x-A[0],dz=G.z-A[1],s=dx*U[0]+dz*U[1],off=dz*U[0]-dx*U[1];
+  if(s>250&&s<len-250&&Math.abs(off)>143){const k=(Math.abs(off)-143)*Math.sign(off);G.x+=U[1]*k;G.z-=U[0]*k;G.v*=.97}
+};
+})();

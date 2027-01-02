@@ -82,7 +82,7 @@ skyApply=function(sky,top){
 const FN=20;let foam;
 const foamTex=tex(128,256,q=>{for(let i=0;i<2200;i++){const x=R()*128,y=R()*256,e=Math.abs(x-64)/64,edge=e>.55&&e<.92;if(!edge&&R()<.55)continue;
   q.fillStyle='rgba(255,255,255,'+(edge?.35+R()*.5:.08+R()*.3)*(e>.92?.3:1)+')';q.beginPath();q.ellipse(x,y,.5+R()*(edge?2.6:1.6),1+R()*(edge?7:3),0,0,7);q.fill()}});
-foamTex.wrapT=T.RepeatWrapping;
+foamTex.wrapT=T.RepeatWrapping;window.foamTex=foamTex;
 function wakeFoam(){
   if(!foam||foam.parent!==sc){
     const g=new T.BufferGeometry(),uv=[],ix=[],col=[];
@@ -208,5 +208,57 @@ fx2=function(fx,fz){
   G.vkm=(origin+dest==0||origin==1&&dest==-1)?Math.max(.2,(len-500)/Math.max(60*vm,vm*480-500/.55)):.4;
   const n=near(G.x,G.z);
   if(n.s>280&&n.s<len-280&&n.d>143){const k=(n.d-143)/n.d;G.x+=(n.px-G.x)*k;G.z+=(n.pz-G.z)*k;G.v*=.97}
+};
+})();
+
+/* ===== বাস্তবতা: রং-কাচ, ঢেউয়ে দোল, V-আকৃতির ঢেউ, গলুইয়ের পানির ছিটা ===== */
+(()=>{
+const grime=tex(128,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,128,128);
+  for(let i=0;i<70;i++){q.fillStyle='rgba(105,88,66,'+(.03+R()*.07)+')';q.fillRect(R()*128,R()*60,1+R()*2,20+R()*70)}
+  const g=q.createLinearGradient(0,96,0,128);g.addColorStop(0,'rgba(70,60,45,0)');g.addColorStop(1,'rgba(70,60,45,.28)');q.fillStyle=g;q.fillRect(0,96,128,32)});
+const prev=boatPBR;
+boatPBR=function(g){prev(g);g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){
+  if(!m.isMeshStandardMaterial||m.transparent||!m.color)continue;
+  const c=m.color,lum=c.r*.3+c.g*.59+c.b*.11;
+  if(lum<.22){m.roughness=.07;m.metalness=.45;m.envMapIntensity=1.5} // জানালার কাচ
+  else{m.roughness=Math.min(m.roughness,.48);if(!m.map&&lum>.6)m.map=grime} // রোদ-পানি লাগা রং
+  m.needsUpdate=true}})};
+
+const N_=Q<2?90:220,M=20;let spray,vel,life,arms,own,roll=0,pitch=0,last=0;
+const dot=tex(32,32,q=>{const g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,32,32)});
+function make(){own=sc;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N_*3).fill(-99),3));
+  vel=new Float32Array(N_*3);life=new Float32Array(N_);
+  spray=new T.Points(g,new T.PointsMaterial({map:dot,size:1.5,transparent:true,opacity:.75,depthWrite:false}));spray.frustumCulled=false;sc.add(spray);
+  arms=[-1,1].map(side=>{const a=new T.BufferGeometry(),uv=[],ix=[],col=[];
+    for(let i=0;i<M;i++){uv.push(0,i*.6,1,i*.6);const f=Math.sin(Math.min(1,i/3)*1.57)*(1-i/(M-1));col.push(1,1,1,f,1,1,1,f);if(i<M-1){const k=i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3)}}
+    a.setAttribute('position',new T.BufferAttribute(new Float32Array(M*6),3));a.setAttribute('uv',new T.Float32BufferAttribute(uv,2));a.setAttribute('color',new T.Float32BufferAttribute(col,4));a.setIndex(ix);
+    const m=new T.Mesh(a,new T.MeshBasicMaterial({map:foamTex,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.userData.side=side;sc.add(m);return m});
+}
+const old=fx2;
+fx2=function(fx,fz){old(fx,fz);if(!me)return;if(own!==sc)make();
+  const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+  const u=water.material.uniforms,t=u.t.value,amp=u.amp.value,v=Math.min(1,Math.abs(G.v)/16),k=1-Math.exp(-dt*2.5),half=22*me.scale.x;
+  // ভারী লঞ্চের মতো ধীর দোল, বাঁকে কাত, ইঞ্জিনের হালকা কাঁপুনি
+  roll+=(me.rotation.z+G.r*v*.045-roll)*k;pitch+=(me.rotation.x-v*.012-pitch)*k;
+  me.rotation.z=roll+Math.sin(now*.0011)*.006*amp;me.rotation.x=pitch+Math.sin(now*.0017)*.003*amp;
+  me.position.y+=Math.sin(now*.045)*.012*v;
+  // গলুইয়ে ধাক্কা খেয়ে ছিটকে ওঠা পানি
+  const p=spray.geometry.attributes.position,bx=G.x+fx*half,bz=G.z+fz*half;
+  let born=Math.round(v*v*N_*dt*1.6);
+  for(let i=0;i<N_;i++){
+    if(life[i]>0){life[i]-=dt;vel[i*3+1]-=14*dt;p.setXYZ(i,p.getX(i)+vel[i*3]*dt,p.getY(i)+vel[i*3+1]*dt,p.getZ(i)+vel[i*3+2]*dt)}
+    else if(born>0){born--;const s=R()<.5?-1:1,o=1+R()*4*v;life[i]=.4+R()*.5;
+      vel[i*3]=-fz*s*o+fx*G.v*.25;vel[i*3+1]=2+R()*5*v;vel[i*3+2]=fx*s*o+fz*G.v*.25;
+      p.setXYZ(i,bx-fz*s*2.5,waveH(bx,bz,t,amp)+.4,bz+fx*s*2.5)}
+    else p.setY(i,-99);
+  }
+  p.needsUpdate=true;spray.material.color.set(G.vn==1?0x66798c:0xeef2ee);
+  // দুই পাশে ছড়িয়ে যাওয়া V ঢেউ
+  const tr=u.trail.value;
+  for(const m of arms){const q=m.geometry.attributes.position,s=m.userData.side;
+    for(let i=0;i<M;i++){const c=tr[i],a=tr[Math.max(0,i-1)],b=tr[Math.min(M-1,i+1)];let dx=a.x-b.x,dz=a.y-b.y;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+      for(let e=0;e<2;e++){const w=5+i*2.3+e*(1.2+i*.22),x=c.x-dz*s*w,z=c.y+dx*s*w;q.setXYZ(i*2+e,x,waveH(x,z,t,amp)+.22,z)}}
+    q.needsUpdate=true;m.material.opacity=v*.55;m.material.color.copy(spray.material.color)}
 };
 })();

@@ -128,36 +128,60 @@ horizonTex=function(){return tex(1024,128,q=>{
     for(let x=0;x<=1024;x+=7){q.beginPath();q.ellipse(x,base,r+R()*r,h+R()*h,0,0,7);q.fill()}};
   row('#9aab9c',82,8,8);row('#63805c',96,9,7);row('#42603c',110,8,5);
 })};
-let owner,A,U,len,ships=[],last=0;
-const at=(s,off)=>[A[0]+U[0]*s-U[1]*off,A[1]+U[1]*s+U[0]*off];
-function many(geo,color,list){
-  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xffffff}),list.length),o=new T.Object3D(),c=new T.Color();
+let owner,P2,len,ships=[],last=0;
+// সদরঘাট → ফতুল্লা → মুন্সিগঞ্জ → মেঘনা → চাঁদপুর (আনুমানিক বাঁক)
+const base=N.length,WAY=[[23.685,90.425],[23.64,90.47],[23.59,90.50],[23.555,90.55],[23.57,90.61],[23.52,90.64],[23.43,90.60],[23.35,90.63]];
+N.push(...WAY.map(LL));
+const ids=WAY.map((_,i)=>base+i),oldRoute=routeFor;
+routeFor=function(a,b){return a==0&&b==1?[0,...ids,1]:a==1&&b==0?[1,...[...ids].reverse(),0]:oldRoute(a,b)};
+// রুট বরাবর s দূরত্বে, পাশে off দূরত্বের বিন্দু ও দিক
+function on(s,off){
+  let i=0;while(i<P2.length-2&&s>P2[i+1].s)i++;
+  const a=P2[i],b=P2[i+1],l=b.s-a.s||1,ux=(b.x-a.x)/l,uz=(b.z-a.z)/l,d=s-a.s;
+  return[a.x+ux*d-uz*off,a.z+uz*d+ux*off,Math.atan2(ux,uz)];
+}
+function near(x,z){
+  let best={d:1e9};
+  for(let i=0;i<P2.length-1;i++){
+    const a=P2[i],b=P2[i+1],l=b.s-a.s||1,ux=(b.x-a.x)/l,uz=(b.z-a.z)/l,t=Math.max(0,Math.min(l,(x-a.x)*ux+(z-a.z)*uz)),px=a.x+ux*t,pz=a.z+uz*t,d=Math.hypot(x-px,z-pz);
+    if(d<best.d)best={d,px,pz,s:a.s+t};
+  }
+  return best;
+}
+function many(geo,color,list,map){
+  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial(map?{color:0xffffff,map}:{color:0xffffff}),list.length),o=new T.Object3D(),c=new T.Color();
   list.forEach((v,i)=>{o.position.set(v[0],v[1],v[2]);o.scale.set(v[3],v[4],v[5]);o.rotation.y=v[6];o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(color[i%color.length]))});
   m.frustumCulled=false;sc.add(m);
 }
 function make(){
-  owner=sc;A=W3[0];const B=W3[dest+1];len=Math.hypot(B[0]-A[0],B[1]-A[1]);U=[(B[0]-A[0])/len,(B[1]-A[1])/len];
-  const yaw=Math.atan2(U[0],U[1]),ground=[],house=[],roof=[],trunk=[],leaf=[],deck=[],pier=[];
+  owner=sc;len=0;
+  P2=activeRoute.map((n,i,r)=>{if(i)len+=Math.hypot(N[n][0]-N[r[i-1]][0],N[n][1]-N[r[i-1]][1]);return{x:N[n][0],z:N[n][1],s:len}});
+  const ground=[],house=[],roof=[],trunk=[],leaf=[],deck=[],pier=[],hill=[];
+  const put=(list,p,min,v)=>{if(near(p[0],p[1]).d>=min)list.push(v)};
   for(const side of[-1,1]){
-    let p=at(len/2,side*200);ground.push([p[0],0,p[1],100,3,Math.max(1,len-500),yaw]);
-    for(let s=260;s<len-260;s+=17){
-      const town=(s%700)<420;
-      if(town){const h=7+R()*(R()<.15?30:13);p=at(s,side*(175+R()*40));house.push([p[0],h/2+1.5,p[1],11,h,12,yaw]);roof.push([p[0],h+2,p[1],12,1,13,yaw])}
-      for(let k=0;k<(town?1:3);k++){const r=2.6+R()*2.4;p=at(s+R()*15,side*(153+R()*(town?9:80)));trunk.push([p[0],3,p[1],.8,4,.8,0]);leaf.push([p[0],4+r,p[1],r,r*1.15,r,R()*6])}
+    let p;
+    for(let s=280;s<len-280;s+=45){p=on(s,side*205);put(ground,p,190,[p[0],0,p[1],90,3,60,p[2]])}
+    for(let s=280;s<len-280;s+=17){
+      const town=(s%700)<450;
+      if(town){const h=8+R()*(R()<.15?32:14);p=on(s,side*(180+R()*35));put(house,p,172,[p[0],h/2+1.5,p[1],11,h,12,p[2]]);put(roof,p,172,[p[0],h+2,p[1],12,1,13,p[2]])}
+      for(let k=0;k<(town?1:3);k++){const r=2.6+R()*2.4;p=on(s+R()*15,side*(156+R()*(town?9:75)));put(trunk,p,150,[p[0],3,p[1],.8,4,.8,0]);put(leaf,p,150,[p[0],4+r,p[1],r,r*1.15,r,R()*6])}
     }
+    for(let s=400;s<len-300;s+=260){p=on(s+R()*90,side*(430+R()*90));put(hill,p,370,[p[0],0,p[1],110+R()*70,35+R()*35,100,R()*6])}
   }
-  for(const f of[.27,.62]){
-    const s=len*f;let p=at(s,0);deck.push([p[0],32,p[1],420,2.4,11,yaw]);
-    for(const e of[-5,5]){p=at(s+e,0);deck.push([p[0],34,p[1],420,1.2,.5,yaw])}
-    for(const off of[-145,-95,-45,45,95,145]){p=at(s,off);pier.push([p[0],15.5,p[1],7,32,7,yaw]);isles.push([p[0],p[1],5])}
+  for(const f of[.2,.6]){
+    const s=len*f;let p=on(s,0);const y=p[2];deck.push([p[0],32,p[1],330,2.4,11,y]);
+    for(const e of[-5,5]){p=on(s+e,0);deck.push([p[0],34,p[1],330,1.2,.5,y])}
+    for(const off of[-145,-95,-50,50,95,145]){p=on(s,off);pier.push([p[0],15.5,p[1],7,32,7,y]);isles.push([p[0],p[1],5])}
+    for(const off of[-50,50]){p=on(s,off);pier.push([p[0],48,p[1],3,32,3,y])}
   }
   const box1=new T.BoxGeometry(1,1,1);
   many(box1,[0x5f6f48],ground);
-  many(box1,[0xd9d2c3,0xb86f58,0x8fa6ad,0xe6e2d8,0xc4a062,0x9c8f86],house);
+  many(box1,[0xd9d2c3,0xb86f58,0x8fa6ad,0xe6e2d8,0xc4a062,0x9c8f86],house,tex(64,128,q=>{q.fillStyle='#fff';q.fillRect(0,0,64,128);for(let y=8;y<120;y+=16){q.fillStyle='#bbb';q.fillRect(0,y+9,64,2);q.fillStyle='#35505e';for(let x=6;x<60;x+=14)q.fillRect(x,y,8,8)}}));
   many(box1,[0x7d8286,0x9a4b38,0x4d6672],roof);
   many(new T.CylinderGeometry(.5,.6,1,6),[0x5b4330],trunk);
   many(new T.SphereGeometry(1,9,7),[0x3f6a35,0x4f7b3a,0x35592f],leaf);
   many(box1,[0xa7abad],deck);many(box1,[0x8f9294],pier);
+  many(new T.SphereGeometry(1,16,8,0,6.29,0,1.57),[0x52704a,0x5f7d52,0x486644],hill);
   ships=[.1,.3,.52,.75].map((f,i)=>{
     const k=(i*3+1)%L.length,m=launch(null,k,L[k].n);m.scale.multiplyScalar(.75);bake(m);sc.add(m);
     const hit=[0,0,8];isles.push(hit);
@@ -174,10 +198,12 @@ fx2=function(fx,fz){
       o.s+=o.dir*o.v*dt;
       if(o.s<90||o.s>len-90){o.s=Math.max(90,Math.min(len-90,o.s));o.dir*=-1;o.wait=25}
     }
-    const p=at(o.s,o.dir*38);o.hit[0]=p[0];o.hit[1]=p[1];
-    o.m.position.set(p[0],0,p[1]);o.m.rotation.y=Math.atan2(U[0]*o.dir,U[1]*o.dir);
+    const p=on(o.s,o.dir*38);o.hit[0]=p[0];o.hit[1]=p[1];
+    o.m.position.set(p[0],0,p[1]);o.m.rotation.y=p[2]+(o.dir<0?Math.PI:0);
   }
-  const dx=G.x-A[0],dz=G.z-A[1],s=dx*U[0]+dz*U[1],off=dz*U[0]-dx*U[1];
-  if(s>250&&s<len-250&&Math.abs(off)>143){const k=(Math.abs(off)-143)*Math.sign(off);G.x+=U[1]*k;G.z-=U[0]*k;G.v*=.97}
+  // ৪x-এ ঢাকা–চাঁদপুর প্রায় ৪.৫ মিনিট (ঘাটের কাছের ধীর অংশসহ)
+  G.vkm=(origin+dest==0||origin==1&&dest==-1)?Math.max(.05,(len-500)/(18*1030)):0;
+  const n=near(G.x,G.z);
+  if(n.s>280&&n.s<len-280&&n.d>143){const k=(n.d-143)/n.d;G.x+=(n.px-G.x)*k;G.z+=(n.pz-G.z)*k;G.v*=.97}
 };
 })();

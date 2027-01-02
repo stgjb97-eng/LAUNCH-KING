@@ -315,7 +315,7 @@ function step(dt){if(!G.berthed){G.berthed=1;G.x=berthX(origin);G.z=W3[origin][1
   if(G.ap){autoPilot(dt,dx,dz,dist);if(Math.sin(G.h)<-.9&&G.x-W3[origin][0]<90&&Math.abs(G.z-W3[origin][1])<30){G.g=5;G.r=0}ui()}
   else if(grab==null)G.r*=1-dt*.5;
   const t=(P.fuel>0?GV[G.g]:0)*(l.v+P.up)*2;G.v+=(t-G.v)*dt*(G.g==3?.9:.5);
-  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));const vk=Math.min(Math.hypot(p[0]-G.x,p[1]-G.z),Math.hypot(W3[origin][0]-G.x,W3[origin][1]-G.z))<250?.55:.2;G.x+=Math.sin(G.h)*G.v*vk*dt;G.z+=Math.cos(G.h)*G.v*vk*dt;
+  G.h-=G.r*dt*.7*(G.v<0?-1:1)*Math.min(1,Math.abs(G.v)/8+(G.g==3?0:.25));const vk=Math.min(Math.hypot(p[0]-G.x,p[1]-G.z),Math.hypot(W3[origin][0]-G.x,W3[origin][1]-G.z))<250?.55:(G.vkm||.2);G.x+=Math.sin(G.h)*G.v*vk*dt;G.z+=Math.cos(G.h)*G.v*vk*dt;
   P.fuel=Math.max(0,P.fuel-vk/3*Math.abs(G.v)*dt*.01);
   const fx=Math.sin(G.h),fz=Math.cos(G.h);
   for(const q of[14,0,-13]){const a=G.x+fx*q,b=G.z+fz*q;
